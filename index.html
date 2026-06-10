@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خريطة المراكز الامتحانية - محافظة إدلب | 254 مركز</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#1e3a8a;--primary-light:#3b82f6;--accent:#fbbf24;--success:#10b981;--danger:#ef4444;--info:#06b6d4;--dark:#0f172a;--gray:#64748b;--shadow:0 8px 32px rgba(0,0,0,0.25);}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Tajawal','Cairo',sans-serif;overflow:hidden;background:var(--dark);height:100vh;color:#fff}
+#map{height:100vh;width:100%;position:absolute;top:0;left:0;z-index:1}
+.toolbar{position:fixed;top:0;left:0;right:0;height:60px;background:rgba(15,23,42,0.85);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);display:flex;align-items:center;padding:0 15px;z-index:1000;border-bottom:1px solid rgba(255,255,255,0.15);box-shadow:0 4px 30px rgba(0,0,0,0.3)}
+.toolbar h1{font-family:'Cairo',sans-serif;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;color:#fff}
+.toolbar .badge{background:linear-gradient(135deg,var(--accent),#f59e0b);color:var(--dark);padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;box-shadow:0 2px 10px rgba(251,191,36,0.4);margin-right:auto}
+.toolbar-actions{display:flex;gap:6px}
+.tool-btn{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:7px 12px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;transition:all 0.3s}
+.tool-btn:hover{background:rgba(255,255,255,0.2);transform:translateY(-2px)}
+.tool-btn.active{background:rgba(16,185,129,0.35);border-color:var(--success);box-shadow:0 0 15px rgba(16,185,129,0.4)}
+.tool-btn.accent{background:rgba(251,191,36,0.3);border-color:var(--accent);color:#fef3c7}
+.tool-btn.danger{background:rgba(239,68,68,0.3);border-color:var(--danger);color:#fecaca}
+.tool-btn.save-btn{background:linear-gradient(135deg,var(--success),#059669);border-color:var(--success);color:#fff;animation:pulse-save 2s infinite}
+.tool-btn.save-btn:hover{animation:none;transform:translateY(-2px);box-shadow:0 4px 15px rgba(16,185,129,0.5)}
+@keyframes pulse-save{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,0.4)}50%{box-shadow:0 0 0 8px rgba(16,185,129,0)}}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);z-index:99999;display:none;align-items:center;justify-content:center;animation:fadeIn 0.3s}
+.modal-overlay.show{display:flex}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-box{background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:30px;width:420px;max-width:90vw;box-shadow:0 25px 60px rgba(0,0,0,0.5);animation:slideUp 0.4s cubic-bezier(0.68,-0.55,0.265,1.55);max-height:90vh;overflow-y:auto}
+@keyframes slideUp{from{transform:translateY(50px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-box h2{font-family:'Cairo',sans-serif;font-size:18px;font-weight:900;color:#fff;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.modal-box h2 i{color:var(--accent);font-size:24px}
+.modal-box p{color:rgba(255,255,255,0.6);font-size:12px;margin-bottom:20px}
+.modal-input,.modal-select{width:100%;padding:12px 16px;border:2px solid rgba(255,255,255,0.15);border-radius:12px;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:14px;font-weight:600;transition:all 0.3s;margin-bottom:15px}
+.modal-input:focus,.modal-select:focus{outline:none;border-color:var(--accent);background:rgba(255,255,255,0.12);box-shadow:0 0 20px rgba(251,191,36,0.2)}
+.modal-input.error{border-color:var(--danger);animation:shake 0.5s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.modal-actions{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
+.modal-btn{flex:1;min-width:120px;padding:12px;border:none;border-radius:12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.3s;display:flex;align-items:center;justify-content:center;gap:8px}
+.modal-btn.confirm{background:linear-gradient(135deg,var(--success),#059669);color:#fff}
+.modal-btn.confirm:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,185,129,0.4)}
+.modal-btn.cancel{background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2)}
+.modal-btn.cancel:hover{background:rgba(255,255,255,0.2)}
+.modal-btn.preview{background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;grid-column:span 2}
+.modal-btn.preview:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(139,92,246,0.4)}
+.modal-btn.preview.cancel-preview{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.modal-btn.preview.cancel-preview:hover{box-shadow:0 8px 20px rgba(245,158,11,0.4)}
+.modal-error{color:var(--danger);font-size:11px;margin-top:-10px;margin-bottom:10px;display:none;font-weight:600}
+.modal-error.show{display:block}
+.coord-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
+.coord-inputs label{font-size:10px;color:rgba(255,255,255,0.7);margin-bottom:3px;display:block;font-weight:600}
+.coord-inputs .modal-input{margin-bottom:0;padding:10px 12px;font-size:12px;font-family:'JetBrains Mono',monospace;direction:ltr;text-align:center}
+.preview-info-bar{background:linear-gradient(135deg,rgba(139,92,246,0.2),rgba(109,40,217,0.2));border:2px solid #8b5cf6;border-radius:12px;padding:12px;margin-bottom:15px;display:none;animation:fadeIn 0.3s}
+.preview-info-bar.show{display:block}
+.preview-info-bar .preview-title{font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;color:#a78bfa;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.preview-info-bar .preview-title i{animation:rotate 2s linear infinite}
+@keyframes rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.preview-info-row{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:rgba(0,0,0,0.2);border-radius:8px;margin-bottom:4px;font-size:11px}
+.preview-info-row:last-child{margin-bottom:0}
+.preview-info-row .label{color:rgba(255,255,255,0.6);font-weight:600}
+.preview-info-row .value{font-family:'JetBrains Mono',monospace;color:#fff;font-weight:700}
+.preview-info-row .value.old{color:#ef4444;text-decoration:line-through;opacity:0.7}
+.preview-info-row .value.new{color:#10b981}
+.edit-mode-indicator{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--success),#059669);color:#fff;padding:8px 20px;border-radius:20px;font-weight:700;font-size:13px;z-index:999;display:none;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(16,185,129,0.4);border:2px solid rgba(255,255,255,0.3)}
+.edit-mode-indicator.show{display:flex}
+.edit-mode-indicator i{animation:rotate 2s linear infinite}
+.glass-panel{background:rgba(255,255,255,0.1);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,0.2);border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,0.3),inset 0 1px 0 rgba(255,255,255,0.15);position:absolute;z-index:999;user-select:none;overflow:hidden;transition:box-shadow 0.3s;display:flex;flex-direction:column}
+.glass-panel:hover{box-shadow:0 12px 40px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.2)}
+.panel-header{background:linear-gradient(135deg,rgba(30,58,138,0.75),rgba(15,23,42,0.75));color:#fff;padding:10px 14px;cursor:move;display:flex;justify-content:space-between;align-items:center;font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;border-bottom:1px solid rgba(255,255,255,0.15);text-shadow:0 1px 3px rgba(0,0,0,0.5);flex-shrink:0}
+.panel-header i.grip{cursor:grab;opacity:0.8;font-size:14px}
+.panel-controls{display:flex;align-items:center;gap:6px}
+.toggle-btn{cursor:pointer;font-size:12px;padding:4px 6px;border-radius:6px;transition:all 0.2s;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center}
+.toggle-btn:hover{background:rgba(255,255,255,0.3);transform:scale(1.1)}
+.panel-content{padding:12px;overflow-y:auto;transition:all 0.3s ease;flex:1}
+.glass-panel.collapsed .panel-content{display:none}
+.glass-panel.collapsed{overflow:hidden}
+.resize-handle{position:absolute;background:rgba(251,191,36,0.6);border:1px solid rgba(255,255,255,0.4);z-index:100;opacity:0;transition:opacity 0.3s;box-shadow:0 0 5px rgba(0,0,0,0.3)}
+.glass-panel:hover .resize-handle,.mouse-coords-panel:hover .resize-handle{opacity:1}
+.resize-n{top:2px;left:15%;right:15%;height:6px;cursor:n-resize;border-radius:4px}
+.resize-s{bottom:2px;left:15%;right:15%;height:6px;cursor:s-resize;border-radius:4px}
+.resize-e{right:2px;top:15%;bottom:15%;width:6px;cursor:e-resize;border-radius:4px}
+.resize-w{left:2px;top:15%;bottom:15%;width:6px;cursor:w-resize;border-radius:4px}
+.resize-se{bottom:2px;right:2px;width:12px;height:12px;cursor:se-resize;border-radius:8px 0 0 0}
+.mouse-coords-panel{position:absolute;bottom:80px;left:15px;min-width:280px;z-index:999;background:rgba(15,23,42,0.85);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(251,191,36,0.4);border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.15),0 0 20px rgba(251,191,36,0.1);overflow:hidden;user-select:none;display:flex;flex-direction:column}
+.mouse-coords-panel .panel-header{background:linear-gradient(135deg,rgba(251,191,36,0.3),rgba(15,23,42,0.75));border-bottom:1px solid rgba(251,191,36,0.3)}
+.mouse-coords-panel .panel-header i{color:var(--accent)}
+.coords-display-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+.coord-box{background:rgba(255,255,255,0.08);padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);text-align:center}
+.coord-label{font-size:9px;color:rgba(255,255,255,0.6);margin-bottom:4px;font-family:'Cairo',sans-serif;font-weight:600}
+.coord-value{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--accent)}
+.coord-value.zoom-val{color:#10b981}
+.coord-value.bearing-val{color:#06b6d4}
+.coord-full{padding:8px 12px;background:rgba(251,191,36,0.1);border-top:1px solid rgba(251,191,36,0.2);text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent)}
+.coord-full i{margin-left:6px;color:var(--accent)}
+.side-panel{top:75px;right:15px;width:380px;max-height:calc(100vh - 90px)}
+.filter-section{padding:12px;border-bottom:1px solid rgba(255,255,255,0.1)}
+.filter-section:last-child{border-bottom:none}
+.filter-label{font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;color:#e2e8f0;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.filter-label i{color:var(--accent);font-size:10px}
+.search-box{width:100%;padding:9px 12px;border:1px solid rgba(255,255,255,0.2);border-radius:10px;font-family:inherit;font-size:12px;background:rgba(255,255,255,0.1);color:#fff}
+.search-box:focus{outline:none;border-color:var(--primary-light);background:rgba(255,255,255,0.15)}
+.filter-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;max-height:200px;overflow-y:auto;padding:2px}
+.chip{padding:5px 10px;border-radius:12px;font-size:10px;cursor:pointer;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-family:'Tajawal',sans-serif;font-weight:600}
+.chip:hover{background:rgba(255,255,255,0.2)}
+.chip.active{background:rgba(59,130,246,0.5);border-color:var(--primary-light)}
+.chip.active.type-chip{background:rgba(16,185,129,0.4);border-color:var(--success)}
+.chip.active.district-chip{background:rgba(251,191,36,0.4);border-color:var(--accent)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}
+.stat-card{background:rgba(255,255,255,0.08);padding:10px 6px;border-radius:10px;text-align:center;border:1px solid rgba(255,255,255,0.1)}
+.stat-card .v{font-family:'Cairo',sans-serif;font-size:18px;font-weight:900;color:var(--accent)}
+.stat-card .l{font-size:9px;color:#cbd5e1;margin-top:2px}
+.layers-control{top:75px;right:410px;width:240px}
+.layer-item{padding:9px 12px;display:flex;align-items:center;gap:10px;font-size:11px;color:#fff;border-bottom:1px solid rgba(255,255,255,0.08);cursor:pointer}
+.layer-item:last-child{border-bottom:none}
+.layer-item:hover{background:rgba(255,255,255,0.1)}
+.layer-item input{cursor:pointer;accent-color:var(--primary-light)}
+.layer-item label{cursor:pointer;flex:1}
+.info-panel{top:75px;left:15px;min-width:200px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+.info-cell{background:rgba(255,255,255,0.08);padding:10px 8px;border-radius:10px;text-align:center;border:1px solid rgba(255,255,255,0.1)}
+.info-cell .v{font-family:'Cairo',sans-serif;font-size:20px;font-weight:900;color:var(--accent)}
+.info-cell .l{font-size:10px;color:#cbd5e1;margin-top:2px}
+.scale-bar{bottom:20px;left:15px;min-width:150px}
+.scale-line{width:100%;height:6px;background:linear-gradient(90deg,var(--accent),var(--primary-light));margin:8px 0;position:relative;border-radius:3px}
+.scale-line::before,.scale-line::after{content:'';position:absolute;width:3px;height:12px;background:#fff;top:-3px;border-radius:2px}
+.scale-line::before{left:0}.scale-line::after{right:0}
+.scale-value{text-align:center;font-family:'JetBrains Mono',monospace;font-weight:700;color:#fff;font-size:12px}
+.legend{bottom:20px;right:15px;min-width:200px}
+.legend-item{display:flex;align-items:center;gap:8px;margin:5px 0;padding:0 12px;color:#fff;font-size:11px}
+.legend-dot{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,0.7);flex-shrink:0}
+.legend-dot.reserve{border:2px dashed #fbbf24;background:#fbbf24}
+.draw-tools-panel{top:75px;left:220px;width:260px}
+.draw-tools-panel .panel-header{background:linear-gradient(135deg,rgba(251,191,36,0.3),rgba(15,23,42,0.75));border-bottom:1px solid rgba(251,191,36,0.3)}
+.draw-tools-panel .panel-header i{color:var(--accent)}
+.draw-tool-section{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.draw-tool-section:last-child{border-bottom:none}
+.draw-tool-label{font-family:'Cairo',sans-serif;font-size:10px;font-weight:700;color:#e2e8f0;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.draw-tool-label i{color:var(--accent);font-size:10px}
+.color-picker-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.color-swatch{width:26px;height:26px;border-radius:8px;cursor:pointer;border:2px solid rgba(255,255,255,0.2);transition:all 0.2s;position:relative}
+.color-swatch:hover{transform:scale(1.15);border-color:#fff}
+.color-swatch.active{border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,0.5);transform:scale(1.1)}
+.color-swatch.active::after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;font-size:12px;font-weight:bold;text-shadow:0 1px 3px rgba(0,0,0,0.8)}
+.custom-color-input{width:100%;height:30px;border:1px solid rgba(255,255,255,0.2);border-radius:8px;cursor:pointer;background:transparent;padding:2px}
+.slider-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.slider-row label{font-size:10px;color:rgba(255,255,255,0.7);min-width:60px;font-weight:600}
+.slider-row input[type="range"]{flex:1;height:4px;-webkit-appearance:none;background:rgba(255,255,255,0.2);border-radius:2px;outline:none}
+.slider-row input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);cursor:pointer}
+.slider-row .val{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);min-width:30px;text-align:center}
+.draw-action-btns{display:flex;gap:6px;flex-wrap:wrap}
+.draw-action-btn{flex:1;min-width:calc(50% - 3px);padding:8px;border:1px solid rgba(255,255,255,0.2);border-radius:10px;background:rgba(255,255,255,0.08);color:#fff;font-family:inherit;font-size:10px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+.draw-action-btn:hover{background:rgba(255,255,255,0.15)}
+.draw-action-btn.active{background:rgba(251,191,36,0.3);border-color:var(--accent);color:var(--accent)}
+.draw-action-btn.road-btn.active{background:rgba(251,191,36,0.3);border-color:var(--accent)}
+.draw-action-btn.polygon-btn.active{background:rgba(59,130,246,0.3);border-color:var(--primary-light)}
+.draw-action-btn.edit-btn.active{background:rgba(16,185,129,0.3);border-color:var(--success)}
+.draw-action-btn.delete-btn{background:rgba(239,68,68,0.2);border-color:rgba(239,68,68,0.4);color:#fecaca}
+.draw-action-btn.clear-btn{background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:#fecaca;font-size:9px}
+.marker-dot{border-radius:50%;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.5);transition:all 0.3s}
+.marker-dot.selected{border:3px solid var(--accent);box-shadow:0 0 0 4px rgba(251,191,36,0.4),0 2px 12px rgba(0,0,0,0.6);animation:pulse-selected 1.5s infinite}
+.marker-dot.edited{border:3px solid var(--success);box-shadow:0 0 0 4px rgba(16,185,129,0.4)}
+.marker-dot.reserve{border:2px dashed #fbbf24;animation:pulse-dot 2s infinite}
+.marker-dot.draggable-hint{cursor:grab!important}
+.marker-dot.dragging{cursor:grabbing!important;transform:scale(1.5);box-shadow:0 0 0 6px rgba(16,185,129,0.6),0 4px 20px rgba(0,0,0,0.8)!important}
+@keyframes pulse-selected{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+@keyframes pulse-dot{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,0.7)}50%{box-shadow:0 0 0 8px rgba(251,191,36,0)}}
+.preview-marker-dot{border-radius:50%;border:3px solid #8b5cf6;background:#a78bfa;box-shadow:0 0 0 0 rgba(139,92,246,0.7);animation:preview-pulse 1.5s infinite}
+@keyframes preview-pulse{0%{box-shadow:0 0 0 0 rgba(139,92,246,0.7);transform:scale(1)}50%{box-shadow:0 0 0 20px rgba(139,92,246,0);transform:scale(1.2)}100%{box-shadow:0 0 0 0 rgba(139,92,246,0);transform:scale(1)}}
+.custom-point-dot{border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,0.6);background:#8b5cf6;transition:all 0.3s}
+.custom-point-dot.editable{animation:pulse-edit 1.5s infinite;cursor:pointer}
+@keyframes pulse-edit{0%,100%{box-shadow:0 0 0 0 rgba(139,92,246,0.7)}50%{box-shadow:0 0 0 8px rgba(139,92,246,0)}}
+.school-list{max-height:280px;overflow-y:auto;padding:4px}
+.school-item{padding:7px 9px;border-radius:8px;margin:3px 0;cursor:pointer;border-right:3px solid transparent;font-size:11px;background:rgba(255,255,255,0.06);color:#fff;transition:all 0.2s}
+.school-item:hover{background:rgba(59,130,246,0.25);transform:translateX(-3px)}
+.school-item.selected{background:rgba(59,130,246,0.35);border-right-color:var(--primary-light)}
+.school-item.edited{border-right-color:var(--success);background:rgba(16,185,129,0.2)}
+.school-item .name{font-weight:700;margin-bottom:2px;color:#fff}
+.school-item .info{font-size:9px;opacity:0.75;color:#e2e8f0}
+.school-item .coords{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--accent);margin-top:2px}
+.notification{position:fixed;top:75px;left:50%;transform:translateX(-50%) translateY(-150px);background:rgba(16,185,129,0.95);color:#fff;padding:12px 24px;border-radius:12px;z-index:99999;font-weight:700;font-size:13px;transition:transform 0.4s cubic-bezier(0.68,-0.55,0.265,1.55);display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.3);backdrop-filter:blur(10px)}
+.notification.show{transform:translateX(-50%) translateY(0)}
+.notification.error{background:rgba(239,68,68,0.95)}
+.notification.info{background:rgba(59,130,246,0.95)}
+.notification.warning{background:rgba(251,191,36,0.95);color:#0f172a}
+.loading{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,0.95);backdrop-filter:blur(10px);z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff}
+.loading.hidden{display:none}
+.spinner{width:60px;height:60px;border:4px solid rgba(251,191,36,0.2);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin-bottom:15px}
+@keyframes spin{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,0.05)}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:3px}
+.leaflet-popup-content-wrapper{border-radius:16px!important;padding:0!important;box-shadow:0 20px 50px rgba(0,0,0,0.4)!important;overflow:hidden;background:rgba(15,23,42,0.97)!important;backdrop-filter:blur(20px)!important;border:1px solid rgba(255,255,255,0.15)!important}
+.leaflet-popup-content{margin:0!important;font-family:'Tajawal',sans-serif!important;color:#fff}
+.leaflet-popup-tip{background:rgba(15,23,42,0.97)!important;border:1px solid rgba(255,255,255,0.15)!important}
+.leaflet-control-zoom a{background:rgba(15,23,42,0.85)!important;color:#fff!important;border-color:rgba(255,255,255,0.2)!important;border-radius:8px!important}
+.leaflet-control-zoom a:hover{background:rgba(59,130,246,0.6)!important}
+.leaflet-draw{display:none!important}
+.school-popup{min-width:320px;max-width:380px;font-family:'Tajawal',sans-serif}
+.popup-header{background:linear-gradient(135deg,#1e3a8a 0%,#3b82f6 50%,#1e40af 100%);padding:18px 20px;position:relative;overflow:hidden}
+.popup-header-content{position:relative;z-index:2}
+.popup-icon{width:46px;height:46px;background:rgba(255,255,255,0.2);backdrop-filter:blur(10px);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:10px;border:1px solid rgba(255,255,255,0.3)}
+.popup-title{font-family:'Cairo',sans-serif;font-size:17px;font-weight:900;color:#fff;margin-bottom:5px;line-height:1.3}
+.popup-subtitle{font-size:12px;color:rgba(255,255,255,0.9);display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.popup-badge{background:rgba(251,191,36,0.95);color:#0f172a;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;display:inline-block}
+.popup-body{background:linear-gradient(180deg,#f8fafc 0%,#ffffff 100%);color:#0f172a}
+.popup-section{padding:14px 18px;border-bottom:1px solid #e2e8f0}
+.popup-section:last-child{border-bottom:none}
+.popup-section-title{font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;color:#64748b;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.popup-section-title i{color:#3b82f6;font-size:12px}
+.popup-info-item{display:flex;align-items:flex-start;gap:10px;padding:9px;background:#f1f5f9;border-radius:8px;border-right:3px solid #3b82f6;margin-bottom:6px}
+.popup-info-icon{width:30px;height:30px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#3b82f6;font-size:13px;flex-shrink:0}
+.popup-info-content{flex:1;min-width:0}
+.popup-info-label{font-size:10px;color:#64748b;margin-bottom:2px;font-weight:600}
+.popup-info-value{font-size:12px;color:#0f172a;font-weight:700;line-height:1.4}
+.popup-coords{background:linear-gradient(135deg,#fef3c7 0%,#fde68a 100%);padding:10px 18px;display:flex;align-items:center;gap:10px;border-top:1px solid #fbbf24}
+.popup-coords-icon{width:34px;height:34px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#f59e0b;font-size:15px}
+.popup-coords-text{font-family:'JetBrains Mono',monospace;font-size:11px;color:#78350f;font-weight:700}
+.popup-coords-label{font-size:9px;color:#92400e;margin-bottom:2px}
+.popup-edited{background:#10b981;color:#fff;padding:3px 8px;border-radius:10px;font-size:9px;font-weight:700;margin-top:4px;display:inline-flex;align-items:center;gap:4px}
+.popup-actions{padding:12px 18px;background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.popup-btn{padding:10px;border:none;border-radius:10px;font-family:'Tajawal',sans-serif;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.3s;color:#fff}
+.popup-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,0.15)}
+.btn-dir{background:linear-gradient(135deg,#10b981 0%,#059669 100%)}
+.btn-copy{background:linear-gradient(135deg,#3b82f6 0%,#1e40af 100%)}
+.btn-edit-data{background:linear-gradient(135deg,#8b5cf6 0%,#6d28d9 100%);grid-column:span 2;}
+.layout-reset-btn{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:8px 16px;border-radius:20px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;z-index:998;display:flex;align-items:center;gap:6px;opacity:0.7}
+.layout-reset-btn:hover{opacity:1;background:rgba(239,68,68,0.3);border-color:var(--danger)}
+.measure-info{position:fixed;top:75px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.95);backdrop-filter:blur(10px);border:2px solid var(--accent);color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;font-size:13px;z-index:9999;display:none;align-items:center;gap:10px}
+.measure-info.show{display:flex}
+.measure-info i{color:var(--accent);font-size:16px}
+.measure-distance-label{background:transparent!important;border:none!important;box-shadow:none!important;pointer-events:none!important}
+.measure-distance-label-inner{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:#ffffff;white-space:nowrap;text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000,0 0 8px rgba(0,0,0,0.95);transform-origin:center center;pointer-events:none}
+.leaflet-tooltip.measure-area-tooltip{background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important;pointer-events:none!important}
+.leaflet-tooltip.measure-area-tooltip::before{display:none!important}
+.measure-area-tooltip-content{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:#06b6d4;white-space:nowrap;text-align:center;text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000,0 0 10px rgba(0,0,0,0.95);pointer-events:none}
+.measure-area-tooltip-content .area-perimeter{display:block;font-size:10px;color:#fbbf24;margin-top:3px;font-weight:600}
+@media(max-width:900px){.layers-control{display:none}.draw-tools-panel{display:none}.side-panel{width:100%;right:0}}
+@media(max-width:600px){.toolbar h1{font-size:12px}.tool-btn span{display:none}.info-panel{display:none}}
+</style>
+</head>
+<body>
+<div class="modal-overlay" id="passwordModal">
+<div class="modal-box">
+<h2><i class="fas fa-shield-alt"></i> التحقق من الهوية</h2>
+<p>أدخل كلمة المرور للوصول إلى وضع التحرير</p>
+<input type="password" class="modal-input" id="passwordInput" placeholder="••••••••••••••••" autocomplete="off">
+<div class="modal-error" id="modalError"><i class="fas fa-exclamation-circle"></i> كلمة المرور غير صحيحة!</div>
+<div class="modal-actions">
+<button class="modal-btn cancel" onclick="closePasswordModal()"><i class="fas fa-times"></i> إلغاء</button>
+<button class="modal-btn confirm" onclick="verifyPassword()"><i class="fas fa-unlock-alt"></i> دخول</button>
+</div>
+</div>
+</div>
+<div class="modal-overlay" id="addPointModal">
+<div class="modal-box">
+<h2><i class="fas fa-map-pin"></i> إضافة نقطة موضعية</h2>
+<p>أدخل بيانات النقطة الجديدة</p>
+<input type="text" class="modal-input" id="pointName" placeholder="اسم النقطة">
+<input type="text" class="modal-input" id="pointCategory" placeholder="الفئة (مثال: مطعم، صيدلية)">
+<textarea class="modal-input" id="pointDescription" placeholder="وصف إضافي (اختياري)" style="min-height:60px;resize:vertical"></textarea>
+<div class="coord-inputs">
+<div>
+<label><i class="fas fa-arrows-up-down"></i> خط العرض</label>
+<input type="number" step="0.000001" class="modal-input" id="pointLat" placeholder="36.xxxxx">
+</div>
+<div>
+<label><i class="fas fa-arrows-left-right"></i> خط الطول</label>
+<input type="number" step="0.000001" class="modal-input" id="pointLng" placeholder="36.xxxxx">
+</div>
+</div>
+<div class="modal-actions">
+<button class="modal-btn cancel" onclick="closeAddPointModal()"><i class="fas fa-times"></i> إلغاء</button>
+<button class="modal-btn confirm" onclick="saveNewPoint()"><i class="fas fa-plus"></i> إضافة</button>
+</div>
+</div>
+</div>
+<div class="modal-overlay" id="editPointModal">
+<div class="modal-box">
+<h2><i class="fas fa-edit"></i> تعديل النقطة الموضعية</h2>
+<input type="hidden" id="editPointId">
+<input type="text" class="modal-input" id="editPointName" placeholder="اسم النقطة">
+<input type="text" class="modal-input" id="editPointCategory" placeholder="الفئة">
+<textarea class="modal-input" id="editPointDescription" placeholder="الوصف" style="min-height:60px;resize:vertical"></textarea>
+<div class="coord-inputs">
+<div>
+<label><i class="fas fa-arrows-up-down"></i> خط العرض (الموقع الجديد)</label>
+<input type="number" step="0.000001" class="modal-input" id="editPointLat" placeholder="36.xxxxx">
+</div>
+<div>
+<label><i class="fas fa-arrows-left-right"></i> خط الطول (الموقع الجديد)</label>
+<input type="number" step="0.000001" class="modal-input" id="editPointLng" placeholder="36.xxxxx">
+</div>
+</div>
+<div class="preview-info-bar" id="previewInfoBar">
+<div class="preview-title"><i class="fas fa-eye"></i> معاينة الموقع الجديد</div>
+<div class="preview-info-row">
+<span class="label">الموقع الحالي:</span>
+<span class="value old" id="previewOldCoords">—</span>
+</div>
+<div class="preview-info-row">
+<span class="label">الموقع الجديد:</span>
+<span class="value new" id="previewNewCoords">—</span>
+</div>
+<div class="preview-info-row">
+<span class="label">مسافة النقل:</span>
+<span class="value" id="previewDistance" style="color:#fbbf24">—</span>
+</div>
+</div>
+<div class="modal-actions">
+<button class="modal-btn preview" id="btnPreviewLocation" onclick="previewNewLocation()">
+<i class="fas fa-eye"></i> معاينة الموقع الجديد على الخريطة
+</button>
+</div>
+<div class="modal-actions" id="previewActions" style="display:none">
+<button class="modal-btn preview cancel-preview" onclick="cancelPreview()">
+<i class="fas fa-undo"></i> إلغاء المعاينة
+</button>
+</div>
+<div class="modal-actions">
+<button class="modal-btn cancel" onclick="closeEditPointModal()"><i class="fas fa-times"></i> إلغاء</button>
+<button class="modal-btn confirm" id="btnSaveEditPoint" onclick="saveEditPoint()"><i class="fas fa-save"></i> حفظ التعديلات</button>
+</div>
+</div>
+</div>
+<div class="loading" id="loading">
+<div class="spinner"></div>
+<h2 style="margin-bottom:10px;font-family:'Cairo',sans-serif">🗺️ جاري تحميل الخريطة...</h2>
+<p style="opacity:0.7;font-size:13px">محافظة إدلب - 254 مركز امتحاني</p>
+</div>
+<div class="edit-mode-indicator" id="editModeIndicator">
+<i class="fas fa-sync-alt"></i>
+<span>وضع التحرير مفعّل | انقر على أي نقطة لتعديلها | استخدم أدوات الرسم في الأعلى</span>
+</div>
+<div class="measure-info" id="measureInfo">
+<i class="fas fa-ruler-combined"></i>
+<span id="measureText">اضغط على الخريطة لبدء القياس</span>
+</div>
+<div class="toolbar">
+<h1><i class="fas fa-map-marked-alt"></i> خريطة المراكز الامتحانية - محافظة إدلب</h1>
+<span class="badge" id="totalBadge">254 مركز | 13 منطقة</span>
+<div class="toolbar-actions">
+<button class="tool-btn" id="btnEditToggle"><i class="fas fa-hand-pointer"></i><span>وضع التحرير</span></button>
+<button class="tool-btn save-btn" id="btnSave" style="display:none"><i class="fas fa-save"></i><span>حفظ</span><span id="editCount" style="background:rgba(255,255,255,0.3);padding:2px 6px;border-radius:10px;margin-right:4px;font-size:10px">0</span></button>
+<button class="tool-btn danger" id="btnUndo" style="display:none"><i class="fas fa-undo"></i><span>تراجع</span></button>
+<button class="tool-btn danger" id="btnReset" style="display:none"><i class="fas fa-redo"></i><span>إعادة</span></button>
+<button class="tool-btn" id="btnExport"><i class="fas fa-download"></i><span>تصدير</span></button>
+<button class="tool-btn" id="btnFitAll"><i class="fas fa-expand"></i><span>عرض الكل</span></button>
+</div>
+</div>
+<div id="map"></div>
+<div class="mouse-coords-panel" id="mouseCoordsPanel" data-panel-id="mouseCoordsPanel">
+<div class="panel-header">
+<span><i class="fas fa-crosshairs"></i> إحداثيات المؤشر</span>
+<div class="panel-controls"><i class="fas fa-minus toggle-btn"></i><i class="fas fa-grip-lines grip"></i></div>
+</div>
+<div class="panel-content">
+<div class="coords-display-grid">
+<div class="coord-box"><div class="coord-label">خط العرض</div><div class="coord-value" id="mouseLat">—</div></div>
+<div class="coord-box"><div class="coord-label">خط الطول</div><div class="coord-value" id="mouseLng">—</div></div>
+<div class="coord-box"><div class="coord-label">التكبير</div><div class="coord-value zoom-val" id="mouseZoom">—</div></div>
+<div class="coord-box"><div class="coord-label">الاتجاه</div><div class="coord-value bearing-val" id="mouseBearing">—</div></div>
+</div>
+<div class="coord-full"><i class="fas fa-satellite"></i><span id="mouseCoordsFull">حرّك المؤشر</span></div>
+</div>
+</div>
+<div class="glass-panel side-panel" id="sidePanel" data-panel-id="sidePanel">
+<div class="panel-header">
+<span><i class="fas fa-filter"></i> البحث والفلترة</span>
+<div class="panel-controls"><i class="fas fa-minus toggle-btn"></i><i class="fas fa-grip-lines grip"></i></div>
+</div>
+<div class="panel-content">
+<div class="filter-section"><div class="filter-label"><i class="fas fa-search"></i> بحث</div><input type="text" class="search-box" id="searchInput" placeholder="ابحث..."></div>
+<div class="filter-section"><div class="filter-label"><i class="fas fa-layer-group"></i> النوع</div><div class="filter-chips" id="typeChips"></div></div>
+<div class="filter-section"><div class="filter-label"><i class="fas fa-map-marker-alt"></i> المنطقة</div><div class="filter-chips" id="districtChips"></div></div>
+<div class="filter-section"><div class="filter-label"><i class="fas fa-school"></i> القائمة (<span id="listCount">0</span>)</div><div class="school-list" id="schoolList"></div></div>
+<div class="filter-section">
+<div class="filter-label"><i class="fas fa-chart-bar"></i> إحصائيات</div>
+<div class="stats-grid">
+<div class="stat-card"><div class="v" id="statTotal">0</div><div class="l">إجمالي</div></div>
+<div class="stat-card"><div class="v" id="statVisible">0</div><div class="l">معروض</div></div>
+<div class="stat-card"><div class="v" id="statEdited">0</div><div class="l">معدّل</div></div>
+<div class="stat-card"><div class="v" id="statReserve">0</div><div class="l">احتياط</div></div>
+</div>
+</div>
+</div>
+</div>
+<div class="glass-panel layers-control" id="layersPanel" data-panel-id="layersPanel">
+<div class="panel-header">
+<span><i class="fas fa-layer-group"></i> الطبقات</span>
+<div class="panel-controls"><i class="fas fa-minus toggle-btn"></i><i class="fas fa-grip-lines grip"></i></div>
+</div>
+<div class="panel-content" style="padding:0">
+<div class="layer-item"><input type="radio" name="basemap" value="dark" checked><label>🌙 ليلي (سريع التحميل)</label></div>
+<div class="layer-item"><input type="radio" name="basemap" value="satellite"><label>🛰️ قمر صناعي</label></div>
+<div class="layer-item"><input type="radio" name="basemap" value="streets"><label>🗺️ شوارع</label></div>
+<div class="layer-item"><input type="radio" name="basemap" value="topo"><label>⛰️ طبوغرافية</label></div>
+<div class="layer-item"><input type="checkbox" id="layerBoundaries" checked><label>🗺️ حدود المناطق</label></div>
+<div class="layer-item"><input type="checkbox" id="layerRoads" checked><label>🛣️ طرق مرسومة</label></div>
+<div class="layer-item"><input type="checkbox" id="layerPolygons" checked><label>🏫 مضلعات مرسومة</label></div>
+<div class="layer-item"><input type="checkbox" id="layerCustomPoints" checked><label>📍 نقاط موضعية</label></div>
+</div>
+</div>
+<div class="glass-panel draw-tools-panel" id="drawToolsPanel" data-panel-id="drawToolsPanel">
+<div class="panel-header">
+<span><i class="fas fa-paint-brush"></i> أدوات الرسم والقياس</span>
+<div class="panel-controls"><i class="fas fa-minus toggle-btn"></i><i class="fas fa-grip-lines grip"></i></div>
+</div>
+<div class="panel-content" style="padding:0">
+<div class="draw-tool-section">
+<div class="draw-tool-label"><i class="fas fa-pencil-alt"></i> الرسم</div>
+<div class="draw-action-btns">
+<button class="draw-action-btn road-btn" id="btnDrawRoad"><i class="fas fa-route"></i> طريق</button>
+<button class="draw-action-btn polygon-btn" id="btnDrawPolygon"><i class="fas fa-draw-polygon"></i> مضلع</button>
+<button class="draw-action-btn" id="btnAddPoint" style="background:rgba(139,92,246,0.3);border-color:#8b5cf6"><i class="fas fa-map-pin"></i> نقطة</button>
+<button class="draw-action-btn edit-btn" id="btnDrawEdit"><i class="fas fa-edit"></i> تعديل</button>
+<button class="draw-action-btn delete-btn" id="btnDrawDelete"><i class="fas fa-trash-alt"></i> حذف</button>
+</div>
+</div>
+<div class="draw-tool-section">
+<div class="draw-tool-label"><i class="fas fa-ruler-combined"></i> القياس</div>
+<div class="draw-action-btns">
+<button class="draw-action-btn" id="btnMeasureDistance" style="background:rgba(6,182,212,0.3);border-color:#06b6d4"><i class="fas fa-ruler"></i> مسافة</button>
+<button class="draw-action-btn" id="btnMeasureArea" style="background:rgba(6,182,212,0.3);border-color:#06b6d4"><i class="fas fa-vector-square"></i> مساحة</button>
+</div>
+</div>
+<div class="draw-tool-section">
+<div class="draw-tool-label"><i class="fas fa-palette"></i> اللون</div>
+<div class="color-picker-row" id="colorPicker">
+<div class="color-swatch active" data-color="#fbbf24" style="background:#fbbf24"></div>
+<div class="color-swatch" data-color="#ef4444" style="background:#ef4444"></div>
+<div class="color-swatch" data-color="#3b82f6" style="background:#3b82f6"></div>
+<div class="color-swatch" data-color="#10b981" style="background:#10b981"></div>
+<div class="color-swatch" data-color="#8b5cf6" style="background:#8b5cf6"></div>
+<div class="color-swatch" data-color="#ffffff" style="background:#ffffff"></div>
+</div>
+<input type="color" class="custom-color-input" id="customColor" value="#fbbf24">
+</div>
+<div class="draw-tool-section">
+<div class="draw-tool-label"><i class="fas fa-sliders-h"></i> الإعدادات</div>
+<div class="slider-row">
+<label>الشفافية</label>
+<input type="range" id="opacitySlider" min="10" max="100" value="80">
+<span class="val" id="opacityVal">80%</span>
+</div>
+<div class="slider-row">
+<label>السماكة</label>
+<input type="range" id="weightSlider" min="1" max="12" value="4">
+<span class="val" id="weightVal">4</span>
+</div>
+</div>
+<div class="draw-tool-section">
+<div class="draw-tool-label"><i class="fas fa-cog"></i> إجراءات</div>
+<div class="draw-action-btns">
+<button class="draw-action-btn clear-btn" id="btnClearRoads"><i class="fas fa-route"></i> مسح الطرق</button>
+<button class="draw-action-btn clear-btn" id="btnClearPolygons"><i class="fas fa-draw-polygon"></i> مسح المضلعات</button>
+<button class="draw-action-btn clear-btn" id="btnClearPoints" style="background:rgba(139,92,246,0.2);border-color:rgba(139,92,246,0.4)"><i class="fas fa-map-pin"></i> مسح النقاط</button>
+</div>
+</div>
+</div>
+</div>
+<div class="glass-panel info-panel" id="infoPanel" data-panel-id="infoPanel">
+<div class="panel-header">
+<span><i class="fas fa-info-circle"></i> معلومات</span>
+<div class="panel-controls"><i class="fas fa-minus toggle-btn"></i><i class="fas fa-grip-lines grip"></i></div>
+</div>
+<div class="panel-content">
+<div class="info-grid">
+<div class="info-cell"><div class="v" id="infoTotal">0</div><div class="l">مركز</div></div>
+<div class="info-cell"><div class="v" id="infoDistricts">0</div><div class="l">منطقة</div></div>
+</div>
+</div>
+</div>
+<div class="glass-panel scale-bar" id="scalePanel" data-panel-id="scalePanel">
+<div class="panel-header">
+<span><i class="fas fa-ruler"></i> المقياس</span>
+<div class="panel-controls"><i class="fas fa-minus toggle-btn"></i><i class="fas fa-grip-lines grip"></i></div>
+</div>
+<div class="panel-content" style="padding:10px 14px">
+<div class="scale-line"></div>
+<div class="scale-value" id="scaleValue">1 كم</div>
+</div>
+</div>
+<div class="glass-panel legend" id="legendPanel" data-panel-id="legendPanel">
+<div class="panel-header">
+<span><i class="fas fa-palette"></i> الدليل</span>
+<div class="panel-controls"><i class="fas fa-minus toggle-btn"></i><i class="fas fa-grip-lines grip"></i></div>
+</div>
+<div class="panel-content" style="padding-top:8px">
+<div class="legend-item"><div class="legend-dot" style="background:#e74c3c"></div><span>أساسي</span></div>
+<div class="legend-item"><div class="legend-dot" style="background:#3498db"></div><span>أساسي + أدبي</span></div>
+<div class="legend-item"><div class="legend-dot" style="background:#2ecc71"></div><span>أساسي + علمي</span></div>
+<div class="legend-item"><div class="legend-dot" style="background:#9b59b6"></div><span>ثلاثي</span></div>
+<div class="legend-item"><div class="legend-dot" style="background:#f39c12"></div><span>مهني / شرعي</span></div>
+<div class="legend-item"><div class="legend-dot" style="background:#1abc9c"></div><span>حاسوب</span></div>
+<div class="legend-item"><div class="legend-dot reserve" style="background:#fbbf24"></div><span>احتياط</span></div>
+<div class="legend-item"><div class="legend-dot" style="background:#10b981;border-color:#10b981"></div><span>معدّل</span></div>
+<div class="legend-item"><div class="legend-dot" style="background:#8b5cf6;border-color:#8b5cf6"></div><span>نقطة موضعية</span></div>
+</div>
+</div>
+<button class="layout-reset-btn" id="btnResetLayout"><i class="fas fa-th-large"></i><span>إعادة ترتيب اللوحات</span></button>
+<div class="notification" id="notification"><i class="fas fa-check-circle"></i><span id="notifText"></span></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+<script>
+const PASSWORD_HASH = "605df36e4810e4675b88430e0d0714522c5c26865dcc2d2afecbe1a4b83fff78";
+let isAuthenticated = false;
+async function sha256(message) {
+const msgBuffer = new TextEncoder().encode(message);
+const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function openPasswordModal() {
+document.getElementById('passwordModal').classList.add('show');
+document.getElementById('passwordInput').value = '';
+document.getElementById('passwordInput').classList.remove('error');
+document.getElementById('modalError').classList.remove('show');
+setTimeout(() => document.getElementById('passwordInput').focus(), 300);
+}
+function closePasswordModal() { document.getElementById('passwordModal').classList.remove('show'); }
+async function verifyPassword() {
+const input = document.getElementById('passwordInput').value;
+const hash = await sha256(input);
+if (hash === PASSWORD_HASH) {
+isAuthenticated = true;
+closePasswordModal();
+enableEditMode();
+showNotification('✅ تم التحقق بنجاح - وضع التحرير مفعّل', 'success');
+} else {
+document.getElementById('passwordInput').classList.add('error');
+document.getElementById('modalError').classList.add('show');
+setTimeout(() => document.getElementById('passwordInput').classList.remove('error'), 500);
+}
+}
+document.getElementById('passwordInput').addEventListener('keypress', e => { if (e.key === 'Enter') verifyPassword(); });
+
+const PANELS_STORAGE_KEY = 'idlib_panels_layout';
+function savePanelsState() {
+try {
+const panelsState = {};
+document.querySelectorAll('[data-panel-id]').forEach(panel => {
+const rect = panel.getBoundingClientRect();
+panelsState[panel.dataset.panelId] = {
+top: parseInt(panel.style.top) || rect.top,
+left: parseInt(panel.style.left) || rect.left,
+width: rect.width, height: rect.height,
+collapsed: panel.classList.contains('collapsed')
+};
+});
+localStorage.setItem(PANELS_STORAGE_KEY, JSON.stringify(panelsState));
+} catch(e) {}
+}
+function loadPanelsState() {
+try {
+const saved = localStorage.getItem(PANELS_STORAGE_KEY);
+if (!saved) return false;
+const panelsState = JSON.parse(saved);
+document.querySelectorAll('[data-panel-id]').forEach(panel => {
+const state = panelsState[panel.dataset.panelId];
+if (state) {
+panel.style.top = state.top + 'px'; panel.style.left = state.left + 'px';
+panel.style.right = 'auto'; panel.style.bottom = 'auto';
+if (state.width) panel.style.width = state.width + 'px';
+if (state.height) panel.style.height = state.height + 'px';
+if (state.collapsed) {
+panel.classList.add('collapsed');
+const btn = panel.querySelector('.toggle-btn');
+if (btn) { btn.classList.remove('fa-minus'); btn.classList.add('fa-plus'); }
+}
+}
+});
+return true;
+} catch(e) { return false; }
+}
+document.getElementById('btnResetLayout').addEventListener('click', () => {
+if (!confirm('إعادة اللوحات للوضع الافتراضي؟')) return;
+localStorage.removeItem(PANELS_STORAGE_KEY);
+document.querySelectorAll('[data-panel-id]').forEach(panel => {
+panel.style.cssText = ''; panel.classList.remove('collapsed');
+const btn = panel.querySelector('.toggle-btn');
+if (btn) { btn.classList.remove('fa-plus'); btn.classList.add('fa-minus'); }
+});
+showNotification('🔄 تم إعادة الترتيب', 'info');
+});
+
+const originalSchools = [
+{id:1,old:"مشاعل الحرية للذكور",new:"مشاعل الحرية الأولى",district:"حارم",address:"سلقين آخر طلعة الحلاقين",cert:"أساسي",lat:36.1063,lng:36.5038,num:1},
+{id:2,old:"الحرية",new:"مشاعل الحرية الثانية",district:"حارم",address:"سلقين آخر طلعة الحلاقين",cert:"أساسي+أدبي",lat:36.1063,lng:36.5038,num:1},
+{id:161,old:"مصطفى السيد احمد",new:"مصطفى السيد احمد",district:"حارم",address:"سلقين جانب جامع الروضة",cert:"أساسي شرعي+ثا شرعي+صحي",lat:36.1080,lng:36.5050,num:1},
+{id:176,old:"الخنساء",new:"الخنساء",district:"حارم",address:"سلقين - السبع بحرات",cert:"أساسي+أدبي",lat:36.1055,lng:36.5025,num:1},
+{id:157,old:"أجيال الغد",new:"أجيال الغد",district:"حارم",address:"سلقين - طلعة الفنون",cert:"أساسي+علمي",lat:36.1070,lng:36.5045,num:1},
+{id:173,old:"مصعب بن عمير",new:"مصعب بن عمير",district:"حارم",address:"ساحة المحدثة",cert:"أساسي+أدبي",lat:36.1090,lng:36.5060,num:1},
+{id:158,old:"أحمد العزاوي",new:"جيل النصر",district:"حارم",address:"سلقين - شارع الجبيلة",cert:"أساسي+علمي",lat:36.1075,lng:36.5035,num:1},
+{id:165,old:"القوس",new:"القوس",district:"حارم",address:"حارم بجانب إدارة المنطقة",cert:"أساسي",lat:36.2697,lng:36.5267,num:2},
+{id:156,old:"محمد ديب قريع",new:"سعيد الشايب",district:"حارم",address:"حارم مقابل البلدية",cert:"أساسي+أدبي",lat:36.2700,lng:36.5270,num:2},
+{id:168,old:"أمامة بنت أبي العاص",new:"أمامة بنت أبي العاص",district:"حارم",address:"حارم حي الثورة",cert:"أساسي+علمي+أدبي",lat:36.2710,lng:36.5280,num:2},
+{id:166,old:"حي الخربة اناث",new:"أبو عبيدة بن الجراح",district:"حارم",address:"مركز مدينة حارم",cert:"أساسي+علمي",lat:36.2695,lng:36.5255,num:2},
+{id:169,old:"كفرتخاريم الأولى",new:"كفرتخاريم القديمة",district:"حارم",address:"كفرتخاريم شرق الساعة",cert:"أساسي+علمي",lat:36.1100,lng:36.5111,num:3},
+{id:170,old:"إبراهيم هنانو الثانية",new:"إبراهيم هنانو",district:"حارم",address:"كفرتخاريم حارة المخفر",cert:"أساسي+علمي",lat:36.1136128,lng:36.511065,num:3},
+{id:155,old:"ثانويّة بنين قورقنيا",new:"ثانويّة قورقنيا الأولى",district:"حارم",address:"قورقنيا - الشارع العام",cert:"أساسي",lat:36.2042,lng:36.6303,num:4},
+{id:163,old:"ثانوية بنات قورقنيا",new:"ثانوية قورقنيا الثانية",district:"حارم",address:"قورقنيا مقابل المخفر",cert:"أساسي+علمي+أدبي",lat:36.2045,lng:36.6305,num:4},
+{id:172,old:"بنين قورقنيا ح١",new:"بنين قورقنيا ح١",district:"حارم",address:"قورقنيا الحي الشمالي",cert:"أساسي",lat:36.2050,lng:36.6310,num:4},
+{id:175,old:"رضوة للبنات",new:"رضوة ح2",district:"حارم",address:"قرية رضوة الطريق العام",cert:"أساسي",lat:36.2497,lng:36.7103,num:5},
+{id:160,old:"ثانوية بنين باريشا",new:"ثانوية بنين باريشا",district:"حارم",address:"باريشا وسط البلدة",cert:"أساسي",lat:36.1833,lng:36.5833,num:5},
+{id:167,old:"باريشا الحرة",new:"ثانوية بنات باريشا",district:"حارم",address:"باريشا",cert:"أساسي",lat:36.1840,lng:36.5840,num:5},
+{id:159,old:"احسان الجندي",new:"عدنان صطوف",district:"حارم",address:"ارمناز - الحي الجنوبي",cert:"أساسي",lat:36.0783,lng:36.4975,num:6},
+{id:164,old:"بنات ارمناز الحرة",new:"أرمناز الحرة",district:"حارم",address:"أرمناز الشارع الرئيسي",cert:"أساسي+أدبي",lat:36.0790,lng:36.4980,num:6},
+{id:162,old:"عاتكة بنت زيد",new:"ثانوية عاتكة بنت زيد",district:"حارم",address:"أرمناز الحي الغربي",cert:"أساسي+أدبي",lat:36.0770,lng:36.4960,num:6},
+{id:46,old:"الثانوية الصناعية",new:"الثانوية الصناعية",district:"معرتمصرين",address:"معرتمصرين - الحي الشمالي",cert:"مهني",lat:35.9222,lng:36.6833,num:7},
+{id:61,old:"مصطفى دهمان",new:"مصطفى دهمان الأولى",district:"معرتمصرين",address:"معرتمصرين - الحي الشمالي",cert:"أساسي+أدبي",lat:35.9230,lng:36.6840,num:7},
+{id:49,old:"القادسية",new:"ثانوية القادسية",district:"معرتمصرين",address:"حزانو - الدوار",cert:"أساسي",lat:35.9500,lng:36.7333,num:7},
+{id:63,old:"موسى بن نصير",new:"موسى بن نصير",district:"معرتمصرين",address:"حزانو",cert:"أساسي",lat:35.9510,lng:36.7340,num:7},
+{id:58,old:"عبد الرحمن بن عوف",new:"عبد الرحمن بن عوف",district:"معرتمصرين",address:"كللي طريق حزانو",cert:"أساسي+علمي",lat:35.9333,lng:36.7500,num:8},
+{id:47,old:"الخنساء",new:"الخنساء",district:"معرتمصرين",address:"كللي شمال الدوار",cert:"أساسي+أدبي",lat:35.9340,lng:36.7510,num:8},
+{id:50,old:"أبو بكر الصديق",new:"أبو بكر الصديق",district:"معرتمصرين",address:"كللي طريق كفرعروق",cert:"أساسي+علمي",lat:35.9325,lng:36.7490,num:8},
+{id:51,old:"براعم سوريا",new:"براعم سوريا",district:"معرتمصرين",address:"كللي طريق كفتين",cert:"أساسي+أدبي",lat:35.9320,lng:36.7480,num:8},
+{id:55,old:"ثانوية شهداء الثورة",new:"ثانوية شهداء الثورة",district:"معرتمصرين",address:"كللي طريق كفتين",cert:"أساسي+علمي",lat:35.9315,lng:36.7475,num:8},
+{id:64,old:"نهاد علولو",new:"نهاد علولو",district:"معرتمصرين",address:"معرتمصرين - الحارة الشمالية",cert:"أساسي+أدبي",lat:35.9240,lng:36.6850,num:9},
+{id:48,old:"الرشيد",new:"الرشيد",district:"معرتمصرين",address:"معرتمصرين - الحارة الشمالية",cert:"أدبي",lat:35.9245,lng:36.6855,num:9},
+{id:53,old:"ثانوية بنات حربنوش",new:"ثانوية حربنوش الثانية",district:"معرتمصرين",address:"حربنوش",cert:"أساسي",lat:35.9333,lng:36.6500,num:9},
+{id:60,old:"مصطفى حاج أحمد",new:"مصطفى حاج أحمد",district:"معرتمصرين",address:"حربنوش - الحي الجنوبي",cert:"أساسي",lat:35.9325,lng:36.6490,num:9},
+{id:52,old:"بهيج نجار",new:"بهيج نجار",district:"معرتمصرين",address:"معرتمصرين - الحي الجنوبي",cert:"أساسي+شرعي+علمي",lat:35.9210,lng:36.6820,num:10},
+{id:62,old:"منيب اكميشة",new:"منيب اكميشة",district:"معرتمصرين",address:"معرتمصرين - مقابل مشفى الهلال",cert:"أساسي+علمي",lat:35.9215,lng:36.6825,num:10},
+{id:59,old:"فادي غزال",new:"فادي غزال",district:"معرتمصرين",address:"معرتمصرين - شرق مول القصر",cert:"أساسي+شرعي",lat:35.9205,lng:36.6815,num:10},
+{id:57,old:"زهير رضوان",new:"زهير رضوان",district:"معرتمصرين",address:"معرتمصرين - شرق مول القصر",cert:"أساسي+علمي",lat:35.9208,lng:36.6818,num:10},
+{id:56,old:"جهدالله بكاية",new:"جهدالله بكاية",district:"معرتمصرين",address:"معرتمصرين - شمال مسجد الزهراء",cert:"أساسي+أدبي",lat:35.9235,lng:36.6845,num:10},
+{id:54,old:"ثانوية بنات معرتمصرين",new:"ثانوية معرتمصرين الثانية",district:"معرتمصرين",address:"معرتمصرين - غرب دوار الساعة",cert:"أساسي+علمي",lat:35.9225,lng:36.6835,num:10},
+{id:197,old:"فاروق الكنج",new:"خالد بن الوليد",district:"خان شيخون",address:"خان شيخون الحي الشرقي",cert:"أساسي+علمي",lat:35.4443,lng:36.6455,num:11},
+{id:198,old:"ثانوية بنات خان شيخون",new:"ثانوية خان شيخون الثانية",district:"خان شيخون",address:"خان شيخون شمال التل",cert:"أساسي",lat:35.4443378,lng:36.6454568,num:11},
+{id:199,old:"ثانوية بنين خان شيخون",new:"ثانوية خان شيخون الأولى",district:"خان شيخون",address:"خان شيخون الحي الشمالي",cert:"أساسي+أدبي",lat:35.4450,lng:36.6450,num:11},
+{id:207,old:"حطين",new:"المرح",district:"خان شيخون",address:"خان شيخون/الحي الغربي",cert:"أساسي+أدبي",lat:35.4440,lng:36.6445,num:11},
+{id:206,old:"عبد المجيد حاج بكري",new:"عثمان بن عفان الأولى",district:"خان شيخون",address:"خان شيخون خلف المجمع",cert:"أساسي+علمي",lat:35.4455,lng:36.6460,num:12},
+{id:205,old:"خالد النجم",new:"الفاروق",district:"خان شيخون",address:"خان شيخون جانب الدفاع المدني",cert:"علمي",lat:35.4435,lng:36.6440,num:12},
+{id:196,old:"٧نيسان",new:"علي بن أبي طالب",district:"خان شيخون",address:"خان شيخون الحي الغربي",cert:"أدبي+علمي",lat:35.4430,lng:36.6435,num:12},
+{id:202,old:"ابن الهيثم",new:"ابن الهيثم",district:"خان شيخون",address:"خان شيخون طريق الغاب",cert:"علمي",lat:35.4460,lng:36.6465,num:12},
+{id:204,old:"8 أذار",new:"مناهل العلم",district:"خان شيخون",address:"خان شيخون طريق حماة",cert:"أدبي+علمي",lat:35.4425,lng:36.6430,num:12},
+{id:200,old:"عبد الكريم حاج قدور",new:"شهداء خان شيخون",district:"خان شيخون",address:"خان شيخون الحي الجنوبي",cert:"أساسي+أدبي",lat:35.4420,lng:36.6470,num:12},
+{id:201,old:"حيش الشماليه",new:"حيش الشماليه",district:"خان شيخون",address:"حيش الحي الشمالي",cert:"أساسي",lat:35.4900,lng:36.6700,num:13},
+{id:203,old:"فجر الاسماعيل",new:"ثانوية بنات حيش",district:"خان شيخون",address:"حيش الحي الشمالي",cert:"أساسي",lat:35.4905,lng:36.6705,num:13},
+{id:194,old:"أسامة بن زيد",new:"العودة",district:"خان شيخون",address:"حيش الحي الجنوبي",cert:"أساسي",lat:35.4895,lng:36.6695,num:13},
+{id:195,old:"حسين العلي",new:"حيش الجنوبية",district:"خان شيخون",address:"حيش الحي الجنوبي",cert:"أساسي",lat:35.4890,lng:36.6710,num:13},
+{id:209,old:"طارق بن زياد",new:"طارق بن زياد",district:"خان شيخون",address:"حيش الحي الجنوبي",cert:"أساسي",lat:35.4885,lng:36.6715,num:13},
+{id:208,old:"نجيب العرنوس",new:"خديجة بنت خويلد",district:"خان شيخون",address:"التح",cert:"أساسي",lat:35.5482,lng:36.7232,num:14},
+{id:210,old:"ثانوية التح",new:"التح الشمالية",district:"خان شيخون",address:"التح - الحي الجنوبي",cert:"أساسي",lat:35.5481925,lng:36.7231829,num:14},
+{id:98,old:"البردقلي للبنين",new:"البردقلي",district:"سرمدا",address:"أول قرية البردقلي",cert:"أساسي+أدبي",lat:36.2870,lng:36.7140,num:15},
+{id:105,old:"أنور ميا",new:"أنور ميا",district:"سرمدا",address:"الدانا - مقابل التنمية",cert:"أساسي+أدبي",lat:36.2000,lng:36.6667,num:15},
+{id:99,old:"الدانا المحدثة",new:"الدانا المحدثة",district:"سرمدا",address:"الدانا نهاية شارع 22",cert:"أساسي+أدبي",lat:36.2010,lng:36.6675,num:15},
+{id:115,old:"شهداء الدانا",new:"شهداء الدانا",district:"سرمدا",address:"الدانا - شارع الكهرباء",cert:"أساسي+علمي",lat:36.1990,lng:36.6660,num:15},
+{id:109,old:"ثانوية الدانا النموذجية",new:"ثانوية الدانا الأولى",district:"سرمدا",address:"الدانا مقابل مشفى القدس",cert:"أساسي+أدبي",lat:36.2005,lng:36.6670,num:15},
+{id:110,old:"ثانوية الدانا للبنات",new:"ثانوية الدانا الثانية",district:"سرمدا",address:"الدانا مقابل صراف الغرباء",cert:"أساسي+علمي",lat:36.2015,lng:36.6680,num:16},
+{id:104,old:"أم القرى",new:"أم القرى",district:"سرمدا",address:"الدانا بداية شارع 22",cert:"أساسي+أدبي",lat:36.2020,lng:36.6685,num:16},
+{id:118,old:"عامر جيعان",new:"عامر جيعان",district:"سرمدا",address:"الدانا الحارة الشمالية",cert:"أساسي+أدبي",lat:36.2025,lng:36.6690,num:16},
+{id:108,old:"تلعادة القديمة",new:"تلعادة القديمة",district:"سرمدا",address:"تلعادة غربي جامع الاحسان",cert:"أساسي+علمي",lat:36.2000,lng:36.6833,num:16},
+{id:101,old:"العباس",new:"العباس",district:"سرمدا",address:"تلعادة الحي الشمالي",cert:"أساسي+علمي",lat:36.2005,lng:36.6840,num:16},
+{id:120,old:"عمر المختار",new:"عمر المختار",district:"سرمدا",address:"ترمانين الشارع العام",cert:"أدبي",lat:36.1667,lng:36.7167,num:17},
+{id:111,old:"ثانوية ترمانين",new:"ثانوية ترمانين الثانية",district:"سرمدا",address:"ترمانين الحي الجنوبي",cert:"أساسي+علمي",lat:36.1670,lng:36.7170,num:17},
+{id:116,old:"شهداء ترمانين",new:"شهداء ترمانين",district:"سرمدا",address:"ترمانين",cert:"أساسي+أدبي",lat:36.1675,lng:36.7175,num:17},
+{id:124,old:"محمد عبدالخالق",new:"محمد عبدالخالق",district:"سرمدا",address:"ترمانين أمام المجلس",cert:"أساسي+علمي",lat:36.1680,lng:36.7180,num:17},
+{id:126,old:"ترمانين المحدثة",new:"ترمانين المحدثة",district:"سرمدا",address:"ترمانين الحارة الشمالية",cert:"أساسي+أدبي",lat:36.1685,lng:36.7185,num:17},
+{id:100,old:"الثورة الحرة",new:"الشيماء",district:"سرمدا",address:"تل الكرامة",cert:"شرعي",lat:36.2167,lng:36.7333,num:18},
+{id:122,old:"ثانوية محمد ارحيم",new:"محمد ارحيم",district:"سرمدا",address:"تل الكرامة جنوب الدوار",cert:"أساسي+علمي",lat:36.2170,lng:36.7340,num:18},
+{id:103,old:"الوفاء",new:"الوفاء",district:"سرمدا",address:"تل الكرامة الحي الجنوبي",cert:"أساسي+علمي",lat:36.2160,lng:36.7325,num:18},
+{id:106,old:"تل الكرامة",new:"تل الكرامة",district:"سرمدا",address:"تل الكرامة الطريق العام",cert:"شرعي",lat:36.2175,lng:36.7345,num:18},
+{id:107,old:"تل الكرامة المحدثة",new:"تل الكرامة المحدثة",district:"سرمدا",address:"تل الكرامة الرصيف الروماني",cert:"أساسي+علمي",lat:36.2180,lng:36.7350,num:18},
+{id:123,old:"محمد رزوق",new:"محمد رزوق",district:"سرمدا",address:"سرمدا الحي الشرقي",cert:"أساسي+علمي",lat:36.2033,lng:36.7442,num:19},
+{id:117,old:"شهداء سرمدا",new:"شهداء سرمدا",district:"سرمدا",address:"سرمدا بجانب المجمع",cert:"أساسي+أدبي",lat:36.2040,lng:36.7450,num:19},
+{id:114,old:"سرمدا المحدثة",new:"سرمدا المحدثة",district:"سرمدا",address:"سرمدا تجمع المدارس",cert:"أساسي+أدبي",lat:36.2045,lng:36.7455,num:19},
+{id:113,old:"ثانوية ذكور سرمدا",new:"ثانوية سرمدا الثانية",district:"سرمدا",address:"سرمدا تجمع المدارس",cert:"أساسي+علمي",lat:36.2050,lng:36.7460,num:19},
+{id:102,old:"الفرقان",new:"الفرقان",district:"سرمدا",address:"سرمدا تجمع المدارس",cert:"أساسي+علمي",lat:36.2055,lng:36.7465,num:19},
+{id:97,old:"الاستقلال",new:"الاستقلال",district:"سرمدا",address:"سرمدا جانب خزان المياه",cert:"أساسي+علمي",lat:36.2060,lng:36.7470,num:19},
+{id:125,old:"ميسلون",new:"ميسلون",district:"سرمدا",address:"سرمدا الحي الغربي",cert:"أساسي+علمي",lat:36.2020,lng:36.7420,num:20},
+{id:112,old:"ثانوية إناث سرمدا",new:"ثانوية سرمدا الأولى",district:"سرمدا",address:"سرمدا الحي الغربي",cert:"أساسي+أدبي",lat:36.2025,lng:36.7425,num:20},
+{id:121,old:"كفردريان",new:"كفردريان الثانية",district:"سرمدا",address:"كفردريان",cert:"أساسي+أدبي",lat:36.1833,lng:36.7333,num:20},
+{id:119,old:"عبد الرحمن شو",new:"عبد الرحمن شو",district:"سرمدا",address:"كفردريان الحي الشمالي",cert:"أساسي+أدبي",lat:36.1840,lng:36.7340,num:20},
+{id:127,old:"شهداء كفردريان",new:"شهداء كفردريان",district:"سرمدا",address:"كفردريان",cert:"أساسي+أدبي",lat:36.1845,lng:36.7345,num:20},
+{id:0,old:"السجن 76",new:"السجن 77",district:"سرمدا",address:"سرمدا - سجن 77",cert:"أساسي",lat:36.2030,lng:36.7430,num:20},
+{id:252,old:"شهداء كنصفرة",new:"شهداء كنصفرة",district:"اريحا",address:"كنصفرة",cert:"أساسي",lat:35.8500,lng:36.6667,num:21},
+{id:250,old:"ثانوية بنات كنصفرة",new:"ثانوية كنصفرة",district:"اريحا",address:"كنصفرة",cert:"أساسي",lat:35.8495,lng:36.6660,num:21},
+{id:247,old:"الموزرة المحدثة",new:"الموزرة المحدثة",district:"اريحا",address:"كنصفرة",cert:"أساسي",lat:35.8510,lng:36.6680,num:21},
+{id:248,old:"ثانوية الموزرة",new:"ثانوية الموزرة",district:"اريحا",address:"كنصفرة",cert:"أساسي",lat:35.8515,lng:36.6685,num:21},
+{id:223,old:"خالد بن الوليد",new:"خالد بن الوليد",district:"اريحا",address:"احسم",cert:"أساسي+علمي",lat:35.7833,lng:36.6333,num:22},
+{id:241,old:"ثانوية معراته",new:"ثانوية معراته",district:"اريحا",address:"احسم",cert:"أساسي+علمي",lat:35.7833,lng:36.6167,num:22},
+{id:225,old:"ثانوية جوزف",new:"ثانوية جوزف",district:"اريحا",address:"جوزف",cert:"أساسي+أدبي",lat:35.8000,lng:36.6333,num:22},
+{id:242,old:"بنين معراته ح1",new:"معراته",district:"اريحا",address:"جنوب شرقي القرية",cert:"أساسي",lat:35.7840,lng:36.6175,num:22},
+{id:253,old:"ثانوية احسم",new:"ثانوية احسم الأولى",district:"اريحا",address:"احسم",cert:"أساسي+علمي",lat:35.7850,lng:36.6350,num:23},
+{id:224,old:"شهداء احسم",new:"مصطفى حاج حسين",district:"اريحا",address:"وسط القرية",cert:"أساسي+علمي",lat:35.7845,lng:36.6345,num:23},
+{id:244,old:"شهداء البارة",new:"شهداء البارة",district:"اريحا",address:"البارة",cert:"أساسي+أدبي",lat:35.8167,lng:36.5833,num:23},
+{id:243,old:"ثانوية بنات البارة",new:"زهور الجبل",district:"اريحا",address:"منطقة الكراج",cert:"أساسي+أدبي",lat:35.8170,lng:36.5840,num:23},
+{id:236,old:"اورم الجوز الثانية",new:"اورم الجوز الثانية",district:"اريحا",address:"اورم الجوز",cert:"أساسي+علمي",lat:35.8667,lng:36.6167,num:24},
+{id:237,old:"أساسي بنات اورم الجوز",new:"أساسي بنات اورم الجوز",district:"اريحا",address:"جنوب الكراج",cert:"أساسي+علمي",lat:35.8670,lng:36.6170,num:24},
+{id:235,old:"ثانوية بنات اورم",new:"ثانوية اورم الجوز",district:"اريحا",address:"الشارع الرئيسي",cert:"أساسي+أدبي",lat:35.8675,lng:36.6175,num:24},
+{id:238,old:"أسامة بن زيد",new:"أسامة بن زيد",district:"اريحا",address:"اورم الجوز",cert:"أساسي+أدبي",lat:35.8680,lng:36.6180,num:24},
+{id:249,old:"ثانوية محمبل",new:"ثانوية محمبل",district:"اريحا",address:"محمبل",cert:"أساسي",lat:35.8833,lng:36.6333,num:25},
+{id:251,old:"بنين محمبل",new:"محمبل الأولى",district:"اريحا",address:"جنوب محطة المياه",cert:"أساسي",lat:35.8840,lng:36.6340,num:25},
+{id:245,old:"جابر بن حيان",new:"جابر بن حيان",district:"اريحا",address:"كفرلاته",cert:"أساسي+أدبي",lat:35.9000,lng:36.6500,num:26},
+{id:246,old:"ثانوية بنات كفرلاته",new:"ثانوية كفرلاته",district:"اريحا",address:"كفرلاته وسط القرية",cert:"أدبي",lat:35.8995,lng:36.6495,num:26},
+{id:233,old:"الثانوية الصناعية",new:"الثانوية الصناعية",district:"اريحا",address:"اريحا",cert:"أدبي",lat:35.9333,lng:36.5500,num:27},
+{id:230,old:"بنات اريحا",new:"اريحا المحدثة",district:"اريحا",address:"جنوب المجمع التربوي",cert:"أساسي+علمي",lat:35.9340,lng:36.5510,num:27},
+{id:234,old:"الثورة",new:"الثورة",district:"اريحا",address:"أريحا",cert:"أساسي+شرعي+أدبي",lat:35.9325,lng:36.5490,num:27},
+{id:231,old:"إبراهيم هنانو",new:"إبراهيم هنانو",district:"اريحا",address:"أريحا - حي المساكن",cert:"أساسي+علمي",lat:35.9320,lng:36.5485,num:27},
+{id:232,old:"ثانوية القسام",new:"ثانوية القسام",district:"اريحا",address:"اريحا الحي الجنوبي",cert:"أساسي+أدبي",lat:35.9315,lng:36.5480,num:27},
+{id:229,old:"الامام مالك",new:"الامام مالك",district:"اريحا",address:"اريحا",cert:"أساسي+علمي",lat:35.9335,lng:36.5515,num:28},
+{id:227,old:"جيل الغد",new:"جيل الغد",district:"اريحا",address:"شمال المجمع التربوي",cert:"أساسي+علمي",lat:35.9345,lng:36.5520,num:28},
+{id:226,old:"ثانوية بنات اريحا",new:"ثانوية اريحا",district:"اريحا",address:"اريحا - دوار الثورة",cert:"أساسي+شرعي+أدبي",lat:35.9350,lng:36.5525,num:28},
+{id:228,old:"حفصة بنت عمر",new:"حفصة بنت عمر",district:"اريحا",address:"أريحا الحي الغربي",cert:"أساسي+أدبي",lat:35.9310,lng:36.5475,num:28},
+{id:239,old:"عمر بن عبد العزيز",new:"عمر بن عبد العزيز",district:"اريحا",address:"اريحا الحارة الغربية",cert:"أساسي+علمي",lat:35.9305,lng:36.5470,num:28},
+{id:240,old:"مريم بنت عمران",new:"مريم بنت عمران",district:"اريحا",address:"اريحا الحي الغربي",cert:"أساسي+أدبي",lat:35.9300,lng:36.5465,num:28},
+{id:178,old:"شهداء المعرة",new:"شهداء المعرة",district:"المعرة",address:"معرة النعمان",cert:"أساسي+أدبي",lat:35.6500,lng:36.6667,num:29},
+{id:177,old:"الحصري",new:"الحصري",district:"المعرة",address:"معرة النعمان الحي الجنوبي",cert:"أساسي+أدبي",lat:35.6490,lng:36.6660,num:29},
+{id:193,old:"البعث",new:"سوريا الامل",district:"المعرة",address:"المعرة الحي الشرقي",cert:"ثا شرعي",lat:35.6510,lng:36.6680,num:29},
+{id:192,old:"خالد بن الوليد",new:"خالد بن الوليد",district:"المعرة",address:"دير الشرقي",cert:"أساسي",lat:35.6667,lng:36.7000,num:29},
+{id:183,old:"النعمان",new:"النعمان",district:"المعرة",address:"معرة النعمان",cert:"أساسي+علمي",lat:35.6520,lng:36.6690,num:30},
+{id:180,old:"أبي العلاء",new:"أبي العلاء المعري",district:"المعرة",address:"المعرة الحي الغربي",cert:"أساسي+علمي",lat:35.6485,lng:36.6655,num:30},
+{id:181,old:"ثانوية أبي العلاء",new:"ثانوية أبي العلاء الأولى",district:"المعرة",address:"المعرة الحي الغربي",cert:"أساسي+علمي",lat:35.6480,lng:36.6650,num:30},
+{id:182,old:"ثانوية أبي العلاء للبنات",new:"ثانوية أبي العلاء الثانية",district:"المعرة",address:"المعرة وسط البلد",cert:"علمي",lat:35.6475,lng:36.6645,num:30},
+{id:179,old:"ذات النطاقين",new:"ذات النطاقين",district:"المعرة",address:"معرة النعمان شرق الجامع",cert:"أدبي",lat:35.6470,lng:36.6640,num:30},
+{id:188,old:"دار السلام",new:"دار السلام",district:"المعرة",address:"تلمنس",cert:"أساسي",lat:35.7333,lng:36.7333,num:31},
+{id:189,old:"ثا تلمنس",new:"ثا تلمنس الأولى",district:"المعرة",address:"تلمنس الحي الشمالي",cert:"أساسي",lat:35.7340,lng:36.7340,num:31},
+{id:191,old:"حطين للبنات",new:"حطين للبنات",district:"المعرة",address:"جرجناز",cert:"أساسي",lat:35.7000,lng:36.7333,num:31},
+{id:190,old:"ثانوية جرجناز",new:"ثانوية جرجناز الأولى",district:"المعرة",address:"جرجناز",cert:"أساسي",lat:35.7010,lng:36.7340,num:31},
+{id:184,old:"المتوسطة",new:"المتوسطة",district:"المعرة",address:"سنجار",cert:"أساسي",lat:35.5333,lng:36.7167,num:32},
+{id:185,old:"ثانوية سنجار",new:"ثانوية سنجار الأولى",district:"المعرة",address:"سنجار",cert:"أساسي",lat:35.5500,lng:36.7000,num:32},
+{id:186,old:"عمرو بن العاص",new:"عمرو بن العاص",district:"المعرة",address:"معصران",cert:"أساسي",lat:35.6167,lng:36.7167,num:33},
+{id:187,old:"خديجة أم المؤمنين",new:"خديجة أم المؤمنين",district:"المعرة",address:"معصران",cert:"أساسي",lat:35.6175,lng:36.7175,num:33},
+{id:86,old:"عثمان بن عفان",new:"عثمان بن عفان",district:"سراقب",address:"سراقب",cert:"أساسي+علمي",lat:35.8500,lng:36.8167,num:34},
+{id:87,old:"ثانوية سراقب للبنات",new:"ثانوية سراقب الثانية",district:"سراقب",address:"سراقب",cert:"أساسي+أدبي",lat:35.8510,lng:36.8175,num:34},
+{id:96,old:"عائشة أم المؤمنين",new:"أم المؤمنين",district:"سراقب",address:"سراقب شارع السوق",cert:"أساسي+علمي",lat:35.8515,lng:36.8180,num:34},
+{id:91,old:"خالد بن الوليد ذكور",new:"خالد بن الوليد",district:"سراقب",address:"سراقب الحي الشمالي",cert:"أساسي+علمي",lat:35.8495,lng:36.8160,num:34},
+{id:92,old:"تل الطوقان",new:"تل الطوقان الثالثة",district:"سراقب",address:"تل الطوقان",cert:"أساسي",lat:35.9167,lng:36.8000,num:35},
+{id:93,old:"ثانوية تل الطوقان",new:"تل الطوقان الرابعة",district:"سراقب",address:"تل الطوقان",cert:"أساسي",lat:35.9175,lng:36.8010,num:35},
+{id:95,old:"ثانوية الخنساء",new:"ثانوية الخنساء",district:"سراقب",address:"معردبسة",cert:"أساسي",lat:35.8667,lng:36.8500,num:36},
+{id:94,old:"طارق بن زياد",new:"طارق بن زياد",district:"سراقب",address:"معردبسة",cert:"أساسي",lat:35.8660,lng:36.8495,num:36},
+{id:88,old:"ثانوية سراقب للذكور",new:"ثانوية سراقب الأولى",district:"سراقب",address:"سراقب",cert:"أساسي",lat:35.8490,lng:36.8155,num:37},
+{id:90,old:"عبدالرحمن بن عوف",new:"عبدالرحمن بن عوف",district:"سراقب",address:"سراقب",cert:"أساسي+أدبي",lat:35.8485,lng:36.8150,num:37},
+{id:89,old:"شابور",new:"شابور",district:"سراقب",address:"شابور",cert:"أساسي+أدبي",lat:35.8333,lng:36.8333,num:37},
+{id:19,old:"المعالي",new:"المعالي",district:"إدلب",address:"إدلب",cert:"أساسي+أدبي",lat:35.9333,lng:36.6333,num:38},
+{id:24,old:"أجيال",new:"أجيال",district:"إدلب",address:"إدلب",cert:"أساسي+أدبي",lat:35.9350,lng:36.6350,num:38},
+{id:43,old:"عبد الرحمن الغافقي",new:"عبد الرحمن الغافقي",district:"إدلب",address:"إدلب",cert:"أساسي+أدبي",lat:35.9355,lng:36.6355,num:38},
+{id:39,old:"سعاد الكياري",new:"سعاد الكياري",district:"إدلب",address:"إدلب",cert:"أساسي+أدبي",lat:35.9340,lng:36.6340,num:38},
+{id:5,old:"البنيان",new:"البنيان",district:"إدلب",address:"إدلب",cert:"شرعي",lat:35.9320,lng:36.6320,num:38},
+{id:30,old:"ثانوية الحرية",new:"ثانوية الحرية",district:"إدلب",address:"إدلب",cert:"أساسي+أدبي",lat:35.9315,lng:36.6315,num:38},
+{id:31,old:"ثانوية العروبة",new:"ثانوية العروبة",district:"إدلب",address:"إدلب",cert:"أساسي+علمي",lat:35.9360,lng:36.6360,num:39},
+{id:18,old:"المتنبي",new:"المتنبي",district:"إدلب",address:"إدلب",cert:"أساسي+علمي",lat:35.9365,lng:36.6365,num:39},
+{id:16,old:"الفتح",new:"الفتح",district:"إدلب",address:"إدلب",cert:"أساسي+علمي",lat:35.9370,lng:36.6370,num:39},
+{id:6,old:"التحرير",new:"التحرير",district:"إدلب",address:"إدلب",cert:"أساسي+علمي",lat:35.9375,lng:36.6375,num:39},
+{id:38,old:"زيد بن حارثة",new:"زيد بن حارثة",district:"إدلب",address:"إدلب",cert:"أساسي+علمي",lat:35.9280,lng:36.6280,num:39},
+{id:20,old:"الوحدة العربية",new:"الوحدة العربية",district:"إدلب",address:"إدلب",cert:"أساسي+أدبي",lat:35.9380,lng:36.6380,num:40},
+{id:37,old:"خديجة الكبرى",new:"خديجة الكبرى",district:"إدلب",address:"إدلب",cert:"أساسي+أدبي",lat:35.9285,lng:36.6285,num:40},
+{id:35,old:"حفصة أم المؤمنين",new:"حفصة أم المؤمنين",district:"إدلب",address:"إدلب",cert:"أساسي+أدبي",lat:35.9290,lng:36.6290,num:40},
+{id:42,old:"عائشة الصديقة",new:"عائشة الصديقة",district:"إدلب",address:"إدلب",cert:"شرعي+أدبي",lat:35.9295,lng:36.6295,num:40},
+{id:44,old:"هارون الرشيد",new:"هارون الرشيد",district:"إدلب",address:"إدلب",cert:"أساسي+أدبي",lat:35.923204,lng:36.6265185,num:40},
+{id:23,old:"إدلب الحرة",new:"إدلب الحرة",district:"إدلب",address:"إدلب",cert:"أساسي+علمي",lat:35.9300,lng:36.6300,num:40},
+{id:7,old:"إدلب الصناعية",new:"إدلب الصناعية",district:"إدلب",address:"إدلب",cert:"مهني",lat:35.9345,lng:36.6345,num:41},
+{id:29,old:"تقنيات حاسوب إدلب",new:"تقنيات حاسوب إدلب",district:"إدلب",address:"إدلب",cert:"حاسوب",lat:35.9348,lng:36.6348,num:41},
+{id:4,old:"البراعم النموذجية",new:"البراعم النموذجية",district:"إدلب",address:"إدلب",cert:"شرعي",lat:35.9270,lng:36.6270,num:41},
+{id:41,old:"شهداء ادلب",new:"شهداء ادلب",district:"إدلب",address:"إدلب",cert:"شرعي",lat:35.9275,lng:36.6275,num:41},
+{id:36,old:"حليمة السعدية",new:"حليمة السعدية",district:"إدلب",address:"إدلب",cert:"أساسي+علمي",lat:35.9265,lng:36.6265,num:41},
+{id:45,old:"يوسف العظمة",new:"يوسف العظمة",district:"إدلب",address:"إدلب",cert:"أساسي+أدبي",lat:35.9385,lng:36.6385,num:42},
+{id:28,old:"ثانوية الثورة",new:"ثانوية الثورة",district:"إدلب",address:"إدلب",cert:"أساسي+علمي",lat:35.9390,lng:36.6390,num:42},
+{id:3,old:"البراء بن عازب",new:"البراء بن عازب",district:"إدلب",address:"إدلب",cert:"أساسي+أدبي",lat:35.9395,lng:36.6395,num:42},
+{id:1,old:"الإحسان",new:"الإحسان",district:"إدلب",address:"إدلب",cert:"أساسي+علمي",lat:35.9268,lng:36.6268,num:42},
+{id:27,old:"ثانوية الاحسان",new:"ثانوية الاحسان",district:"إدلب",address:"إدلب",cert:"أساسي+علمي",lat:35.9272,lng:36.6272,num:42},
+{id:17,old:"الفضيلة",new:"الفضيلة",district:"إدلب",address:"إدلب",cert:"أساسي+علمي",lat:35.9400,lng:36.6400,num:43},
+{id:40,old:"سنا الربيع",new:"سنا الربيع",district:"إدلب",address:"إدلب",cert:"أساسي+علمي",lat:35.9405,lng:36.6405,num:43},
+{id:12,old:"الظاهر بيبرس",new:"الظاهر بيبرس",district:"إدلب",address:"إدلب",cert:"أساسي+أدبي",lat:35.9410,lng:36.6410,num:43},
+{id:2,old:"البحتري",new:"البحتري",district:"إدلب",address:"إدلب",cert:"أساسي+علمي",lat:35.9415,lng:36.6415,num:43},
+{id:9,old:"الريادة",new:"الريادة",district:"إدلب",address:"إدلب",cert:"أساسي+علمي",lat:35.9420,lng:36.6420,num:43},
+{id:13,old:"العز بن عبد السلام",new:"العز بن عبد السلام",district:"إدلب",address:"إدلب",cert:"أساسي+علمي",lat:35.923194,lng:36.626528,num:43},
+{id:15,old:"فاروق الأمة",new:"فاروق الأمة",district:"إدلب",address:"بنش",cert:"أساسي+أدبي",lat:35.9333,lng:36.5167,num:44},
+{id:10,old:"الصادق الأمين",new:"الصادق الأمين",district:"إدلب",address:"بنش",cert:"أساسي+علمي",lat:35.9340,lng:36.5175,num:44},
+{id:14,old:"الغد المشرق",new:"الغد المشرق",district:"إدلب",address:"بنش",cert:"أساسي+أدبي",lat:35.9345,lng:36.5180,num:44},
+{id:32,old:"ثانوية بنش الأولى",new:"ثانوية بنش الأولى",district:"إدلب",address:"بنش",cert:"أساسي+علمي",lat:35.9350,lng:36.5185,num:44},
+{id:25,old:"بنش الحرة",new:"بنش الحرة",district:"إدلب",address:"بنش",cert:"أساسي+أدبي",lat:35.9355,lng:36.5190,num:44},
+{id:33,old:"ثانوية تفتناز الأولى",new:"ثانوية تفتناز الأولى",district:"إدلب",address:"تفتناز",cert:"أساسي",lat:35.9500,lng:36.5000,num:45},
+{id:11,old:"الصداقة",new:"الصداقة",district:"إدلب",address:"تفتناز",cert:"أساسي+أدبي",lat:35.9505,lng:36.5005,num:45},
+{id:26,old:"تفتناز الحرة",new:"تفتناز الحرة",district:"إدلب",address:"تفتناز",cert:"أساسي+علمي+أدبي",lat:35.9510,lng:36.5010,num:45},
+{id:139,old:"ثانوية بداما الثانية",new:"ثانوية بداما الثانية",district:"جسر الشغور",address:"بداما",cert:"أساسي",lat:35.8167,lng:36.1833,num:46},
+{id:140,old:"بداما",new:"بداما",district:"جسر الشغور",address:"بداما",cert:"أساسي",lat:35.8170,lng:36.1835,num:46},
+{id:141,old:"خربة الجوز",new:"خربة الجوز",district:"جسر الشغور",address:"خربة الجوز",cert:"أساسي",lat:35.8500,lng:36.2500,num:47},
+{id:142,old:"الرشيد المحدثة",new:"الرشيد المحدثة",district:"جسر الشغور",address:"الجانودية",cert:"أساسي",lat:35.8333,lng:36.2333,num:48},
+{id:143,old:"علي معاز",new:"علي معاز",district:"جسر الشغور",address:"الجانودية",cert:"أساسي",lat:35.8340,lng:36.2340,num:48},
+{id:154,old:"ثانوية ذكور الجانودية",new:"ثانوية ذكور الجانودية",district:"جسر الشغور",address:"الجانودية",cert:"أساسي",lat:35.8325,lng:36.2325,num:48},
+{id:144,old:"ثانوية زرزور الثانية",new:"ثانوية زرزور الثانية",district:"جسر الشغور",address:"زرزور",cert:"أساسي",lat:35.7833,lng:36.1833,num:49},
+{id:145,old:"ثانوية دركوش الأولى",new:"ثانوية دركوش الأولى",district:"جسر الشغور",address:"دركوش",cert:"أساسي+علمي+أدبي",lat:35.7833,lng:36.2167,num:49},
+{id:146,old:"ثانوية دركوش الثانية",new:"ثانوية دركوش الثانية",district:"جسر الشغور",address:"دركوش",cert:"أساسي+علمي+أدبي",lat:35.7840,lng:36.2175,num:49},
+{id:147,old:"رفيدة الأسليمة",new:"رفيدة الأسليمة",district:"جسر الشغور",address:"دركوش",cert:"أساسي+علمي",lat:35.7845,lng:36.2180,num:49},
+{id:148,old:"مشمشان القديمة",new:"مشمشان القديمة",district:"جسر الشغور",address:"مشمشان",cert:"أساسي",lat:35.8167,lng:36.2000,num:50},
+{id:149,old:"مشمشان الجديدة",new:"مشمشان الجديدة",district:"جسر الشغور",address:"مشمشان",cert:"أساسي+علمي+أدبي",lat:35.8175,lng:36.2010,num:50},
+{id:150,old:"الكستن الجديدة",new:"الكستن الجديدة",district:"جسر الشغور",address:"مشمشان",cert:"أساسي+أدبي",lat:35.8180,lng:36.2015,num:50},
+{id:151,old:"الكستن الثانية",new:"الكستن الثانية",district:"جسر الشغور",address:"الكستن",cert:"أساسي+علمي",lat:35.8000,lng:36.1833,num:50},
+{id:153,old:"ثانوية زينب بنت خزيمة",new:"ثانوية زينب بنت خزيمة",district:"جسر الشغور",address:"البشيرية",cert:"أساسي",lat:35.7833,lng:36.2333,num:51},
+{id:152,old:"ثانوية العباس",new:"ثانوية العباس",district:"جسر الشغور",address:"البشيرية",cert:"أساسي",lat:35.7840,lng:36.2340,num:51},
+{id:128,old:"عبد الرحمن الناصر",new:"عبد الرحمن الناصر",district:"جسر الشغور",address:"جسر الشغور",cert:"أساسي+أدبي",lat:35.8000,lng:36.2167,num:52},
+{id:135,old:"زكريا أكتع",new:"زكريا أكتع",district:"جسر الشغور",address:"جسر الشغور",cert:"علمي",lat:35.8010,lng:36.2175,num:52},
+{id:137,old:"شهداء جسر الشغور",new:"شهداء جسر الشغور",district:"جسر الشغور",address:"جسر الشغور",cert:"أساسي+علمي",lat:35.8015,lng:36.2180,num:52},
+{id:138,old:"بشير حللي",new:"بشير حللي",district:"جسر الشغور",address:"جسر الشغور",cert:"أساسي+أدبي",lat:35.8020,lng:36.2185,num:52},
+{id:136,old:"وليد شعبان",new:"وليد شعبان",district:"جسر الشغور",address:"جسر الشغور",cert:"أساسي+أدبي+شرعي",lat:35.8025,lng:36.2190,num:52},
+{id:132,old:"ثانوية الجسر الأولى",new:"ثانوية الجسر الأولى",district:"جسر الشغور",address:"جسر الشغور",cert:"أساسي+علمي",lat:35.8030,lng:36.2195,num:53},
+{id:133,old:"ثانوية راوية الأسود",new:"ثانوية راوية الأسود",district:"جسر الشغور",address:"جسر الشغور",cert:"أساسي+علمي",lat:35.8035,lng:36.2200,num:53},
+{id:134,old:"غالب شحادة",new:"غالب شحادة",district:"جسر الشغور",address:"جسر الشغور",cert:"أساسي+أدبي+شرعي",lat:35.8040,lng:36.2205,num:53},
+{id:131,old:"علي بن أبي طالب",new:"علي بن أبي طالب",district:"جسر الشغور",address:"جسر الشغور",cert:"شرعي+أدبي",lat:35.8045,lng:36.2210,num:53},
+{id:129,old:"جسر الشغور الصناعية",new:"جسر الشغور الصناعية",district:"جسر الشغور",address:"جسر الشغور",cert:"شرعي",lat:35.8050,lng:36.2215,num:53},
+{id:130,old:"ثانوية الجسر الثانية",new:"ثانوية الجسر الثانية",district:"جسر الشغور",address:"جسر الشغور",cert:"أساسي+أدبي",lat:35.8055,lng:36.2220,num:53},
+{id:214,old:"ثانوية كفرنبل الأولى",new:"ثانوية كفرنبل الأولى",district:"كفرنبل",address:"كفرنبل",cert:"أساسي+علمي",lat:35.6177397,lng:36.5751923,num:54},
+{id:219,old:"اليرموك الشمالية",new:"اليرموك الشمالية",district:"كفرنبل",address:"كفرنبل",cert:"أساسي+أدبي",lat:35.6150807,lng:36.5703084,num:54},
+{id:218,old:"اليرموك الجنوبية",new:"اليرموك الجنوبية",district:"كفرنبل",address:"كفرنبل",cert:"أساسي+علمي",lat:35.6150807,lng:36.5703084,num:54},
+{id:217,old:"كفرنبل الريفية",new:"كفرنبل الريفية",district:"كفرنبل",address:"كفرنبل",cert:"أساسي+علمي",lat:35.617056,lng:36.5576557,num:54},
+{id:215,old:"أبي ذر الفاري",new:"أبي ذر الفاري",district:"كفرنبل",address:"سفوهن",cert:"أساسي",lat:35.6103789,lng:36.4644982,num:55},
+{id:216,old:"سفوهن الثانية",new:"سفوهن الثانية",district:"كفرنبل",address:"سفوهن",cert:"أساسي",lat:35.6066375,lng:36.4627969,num:55},
+{id:213,old:"كفرعويد الجديدة",new:"كفرعويد الجديدة",district:"كفرنبل",address:"كفرعويد",cert:"أساسي",lat:35.6326147,lng:36.4626665,num:55},
+{id:222,old:"حزارين للتعليم الأساسي",new:"حزارين للتعليم الأساسي",district:"كفرنبل",address:"حزارين",cert:"أساسي+أدبي",lat:35.6000779,lng:36.5274152,num:56},
+{id:221,old:"ثانوية معرتحرمة الثانية",new:"ثانوية معرتحرمة الثانية",district:"كفرنبل",address:"معرتحرمة",cert:"أساسي",lat:35.5515361,lng:36.5404113,num:56},
+{id:220,old:"بنات معرتحرمة",new:"بنات معرتحرمة",district:"كفرنبل",address:"معرتحرمة",cert:"أساسي",lat:35.5473439,lng:36.5414781,num:56},
+{id:212,old:"حاس الشرقية",new:"حاس الشرقية",district:"كفرنبل",address:"حاس",cert:"أساسي+أدبي",lat:35.6147895,lng:36.5975298,num:57},
+{id:211,old:"حاس الغربية",new:"حاس الغربية",district:"كفرنبل",address:"حاس",cert:"أساسي+أدبي",lat:35.6153011,lng:36.5901351,num:57},
+{id:75,old:"مرمرة",new:"مرمرة",district:"قاح",address:"قاح",cert:"أساسي",lat:36.2870269,lng:36.7139659,num:58},
+{id:65,old:"ثانوية اطمة الثانية",new:"ثانوية اطمة الثانية",district:"قاح",address:"اطمة",cert:"أساسي+علمي",lat:36.3072521,lng:36.6930118,num:58},
+{id:68,old:"الزبير بن العوام",new:"الزبير بن العوام",district:"قاح",address:"اطمة",cert:"أساسي+أدبي",lat:36.3118267,lng:36.6845587,num:58},
+{id:80,old:"ثانوية جيل التمكين",new:"ثانوية جيل التمكين",district:"قاح",address:"أطمة",cert:"أساسي+أدبي",lat:36.315537,lng:36.6639385,num:59},
+{id:66,old:"صفية بنت عبد المطلب",new:"صفية بنت عبد المطلب",district:"قاح",address:"أطمة",cert:"أساسي+علمي",lat:36.315537,lng:36.6639385,num:59},
+{id:81,old:"عمر بن عبد العزيز",new:"عمر بن عبد العزيز",district:"قاح",address:"أطمة",cert:"أساسي+أدبي",lat:36.3123734,lng:36.6615534,num:59},
+{id:70,old:"الشروق2",new:"الشروق2",district:"قاح",address:"قاح",cert:"أساسي+أدبي",lat:36.2891435,lng:36.7326711,num:60},
+{id:73,old:"جيل الحرية",new:"جيل الحرية",district:"قاح",address:"قاح",cert:"أساسي+علمي",lat:36.2930457,lng:36.7236337,num:60},
+{id:78,old:"شهداء قاح",new:"شهداء قاح",district:"قاح",address:"قاح",cert:"أساسي+علمي",lat:36.2967452,lng:36.7298112,num:60},
+{id:82,old:"قتيبة بن مسلم",new:"قتيبة بن مسلم",district:"قاح",address:"قاح",cert:"أساسي",lat:36.2991759,lng:36.7107662,num:60},
+{id:67,old:"ابن الوليد",new:"ابن الوليد",district:"قاح",address:"دير حسان",cert:"أساسي",lat:36.2577057,lng:36.7596569,num:61},
+{id:72,old:"المنارة",new:"المنارة",district:"قاح",address:"مخيمات",cert:"أساسي+أدبي",lat:36.2680121,lng:36.765566,num:61},
+{id:69,old:"الشروق 3",new:"الشروق 3",district:"قاح",address:"قاح",cert:"أساسي+علمي",lat:36.279121,lng:36.7202667,num:61},
+{id:85,old:"وادي غزال",new:"وادي غزال",district:"قاح",address:"قاح",cert:"أساسي",lat:36.2877128,lng:36.7228563,num:61},
+{id:84,old:"هارون الرشيد",new:"هارون الرشيد",district:"قاح",address:"كفرلوسين",cert:"أساسي+أدبي",lat:36.2349473,lng:36.7203555,num:62},
+{id:79,old:"طارق بن زياد",new:"طارق بن زياد",district:"قاح",address:"البردقلي",cert:"أساسي",lat:36.2328712,lng:36.735372,num:62},
+{id:83,old:"معاوية بن أبي سفيان",new:"معاوية بن أبي سفيان",district:"قاح",address:"البردقلي",cert:"أساسي+علمي",lat:36.231855,lng:36.7395973,num:62},
+{id:74,old:"ثانوية دير حسان",new:"ثانوية دير حسان",district:"قاح",address:"دير حسان",cert:"أساسي",lat:36.2323379,lng:36.7619298,num:63},
+{id:77,old:"درة العلم",new:"درة العلم",district:"قاح",address:"دير حسان",cert:"أساسي+أدبي",lat:36.2387351,lng:36.7503816,num:63},
+{id:71,old:"النجاح",new:"النجاح",district:"قاح",address:"دير حسان",cert:"أساسي+علمي",lat:36.2390136,lng:36.7492142,num:63},
+{id:76,old:"دار الرحمن",new:"دار الرحمن",district:"قاح",address:"دير حسان",cert:"أساسي",lat:36.2346663,lng:36.7513717,num:63},
+{id:8,old:"الخنساء",new:"الخنساء",district:"إدلب",address:"إدلب",cert:"احتياط",lat:35.9310,lng:36.6310,num:0,reserve:true},
+{id:21,old:"إدلب العز الأولى",new:"إدلب العز الأولى",district:"إدلب",address:"إدلب",cert:"احتياط",lat:35.9305,lng:36.6305,num:0,reserve:true},
+{id:22,old:"إدلب العز الثانية",new:"إدلب العز الثانية",district:"إدلب",address:"إدلب",cert:"احتياط",lat:35.9300,lng:36.6300,num:0,reserve:true},
+{id:34,old:"حطين",new:"حطين",district:"إدلب",address:"إدلب",cert:"احتياط",lat:35.9295,lng:36.6295,num:0,reserve:true}
+];
+let schools = JSON.parse(JSON.stringify(originalSchools));
+let editedSchools = new Set();
+let editHistory = [];
+let editMode = false;
+let selectedMarker = null;
+let allMarkers = [];
+let activeTypes = new Set();
+let activeDistricts = new Set();
+let customPoints = [];
+let allCustomMarkers = [];
+let currentDrawColor = '#fbbf24';
+let currentDrawOpacity = 0.8;
+let currentDrawWeight = 4;
+let currentDrawMode = null;
+let measureMode = null;
+let measurePoints = [];
+let measureLayer = null;
+let measureLabels = [];
+let areaTooltip = null;
+let previewMode = false;
+let previewMarker = null;
+let previewLine = null;
+let previewOldLatLng = null;
+let previewNewLatLng = null;
+let previewOriginalView = null;
+
+const map = L.map('map', {center:[35.93,36.63],zoom:10,minZoom:7,maxZoom:19,zoomControl:false,preferCanvas:true});
+L.control.zoom({position:'topright'}).addTo(map);
+
+const basemaps = {
+dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© CartoDB',maxZoom:19,updateWhenIdle:true,keepBuffer:2}),
+satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'© Esri',maxZoom:19,updateWhenIdle:true,keepBuffer:2}),
+streets: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM',maxZoom:19,updateWhenIdle:true,keepBuffer:2}),
+topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{attribution:'© OpenTopoMap',maxZoom:17,updateWhenIdle:true,keepBuffer:2})
+};
+basemaps.dark.addTo(map);
+
+const overlays = {boundaries: L.layerGroup()};
+function addBoundariesLayer(){
+const districts = {
+"حارم":[[36.05,36.45],[36.30,36.45],[36.30,36.75],[36.05,36.75]],
+"معرتمصرين":[[35.90,36.65],[35.95,36.65],[35.95,36.78],[35.90,36.78]],
+"خان شيخون":[[35.40,36.60],[35.55,36.60],[35.55,36.75],[35.40,36.75]],
+"سرمدا":[[36.15,36.65],[36.32,36.65],[36.32,36.78],[36.15,36.78]],
+"أريحا":[[35.75,36.50],[35.95,36.50],[35.95,36.70],[35.75,36.70]],
+"المعرة":[[35.50,36.60],[35.70,36.60],[35.70,36.75],[35.50,36.75]],
+"سراقب":[[35.80,36.75],[35.90,36.75],[35.90,36.90],[35.80,36.90]],
+"إدلب":[[35.90,36.55],[35.98,36.55],[35.98,36.68],[35.90,36.68]],
+"جسر الشغور":[[35.75,36.15],[35.85,36.15],[35.85,36.25],[35.75,36.25]],
+"كفرنبل":[[35.55,36.45],[35.65,36.45],[35.65,36.60],[35.55,36.60]],
+"قاح":[[36.20,36.65],[36.35,36.65],[36.35,36.80],[36.20,36.80]]
+};
+Object.entries(districts).forEach(([name,coords])=>{
+L.polygon(coords,{color:'#1e3a8a',weight:2,fillOpacity:0.08,dashArray:'5,5',interactive:false}).addTo(overlays.boundaries);
+});
+}
+addBoundariesLayer();
+
+const drawnItems = new L.FeatureGroup().addTo(map);
+const roadsLayer = new L.FeatureGroup().addTo(map);
+const polygonsLayer = new L.FeatureGroup().addTo(map);
+const customPointsLayer = new L.FeatureGroup().addTo(map);
+
+let isDrawing = false;
+let drawPoints = [];
+let tempLine = null;
+let tempPolygon = null;
+
+function calculateDistance(latlngs) {
+let total = 0;
+for (let i = 0; i < latlngs.length - 1; i++) total += latlngs[i].distanceTo(latlngs[i + 1]);
+return total;
+}
+function calculateArea(latlngs) {
+if (latlngs.length < 3) return 0;
+let area = 0;
+const radius = 6378137;
+const d2r = Math.PI / 180;
+for (let i = 0; i < latlngs.length; i++) {
+const p1 = latlngs[i];
+const p2 = latlngs[(i + 1) % latlngs.length];
+area += (p2.lng - p1.lng) * d2r * (2 + Math.sin(p1.lat * d2r) + Math.sin(p2.lat * d2r));
+}
+return Math.abs(area * radius * radius / 2);
+}
+function formatDistance(meters) {
+if (meters < 1000) return meters.toFixed(1) + ' م';
+return (meters / 1000).toFixed(2) + ' كم';
+}
+function formatArea(sqm) {
+if (sqm < 10000) return sqm.toFixed(1) + ' م²';
+if (sqm < 1000000) return (sqm / 10000).toFixed(2) + ' هكتار';
+return (sqm / 1000000).toFixed(2) + ' كم²';
+}
+function getLineAngle(start, end) {
+const dx = end.lng - start.lng;
+const dy = end.lat - start.lat;
+let angle = Math.atan2(dy, dx) * 180 / Math.PI;
+if (angle > 90) angle -= 180;
+if (angle < -90) angle += 180;
+return angle;
+}
+function clearMeasureLabels() {
+measureLabels.forEach(label => { if (map.hasLayer(label)) map.removeLayer(label); });
+measureLabels = [];
+}
+function addDistanceLabels(points) {
+clearMeasureLabels();
+for (let i = 0; i < points.length - 1; i++) {
+const start = points[i];
+const end = points[i + 1];
+const midLat = (start.lat + end.lat) / 2;
+const midLng = (start.lng + end.lng) / 2;
+const distance = start.distanceTo(end);
+const angle = getLineAngle(start, end);
+const icon = L.divIcon({
+className: 'measure-distance-label',
+html: `<div class="measure-distance-label-inner" style="transform: rotate(${-angle}deg)">${formatDistance(distance)}</div>`,
+iconSize: [150, 20],
+iconAnchor: [75, 10]
+});
+const label = L.marker([midLat, midLng], {icon: icon, interactive: false, keyboard: false, zIndexOffset: 1000});
+label.addTo(map);
+measureLabels.push(label);
+}
+}
+
+function startDrawingRoad() { if (!isAuthenticated) { openPasswordModal(); return; } setDrawMode('road'); }
+function startDrawingPolygon() { if (!isAuthenticated) { openPasswordModal(); return; } setDrawMode('polygon'); }
+function startAddingPoint() { if (!isAuthenticated) { openPasswordModal(); return; } setDrawMode('point'); }
+function startMeasuringDistance() { if (!isAuthenticated) { openPasswordModal(); return; } setMeasureMode('distance'); }
+function startMeasuringArea() { if (!isAuthenticated) { openPasswordModal(); return; } setMeasureMode('area'); }
+
+function setDrawMode(mode) {
+stopDrawing();
+stopMeasuring();
+cancelPreview(true);
+if (currentDrawMode === mode) { currentDrawMode = null; updateDrawButtons(); map.getContainer().style.cursor = ''; return; }
+currentDrawMode = mode;
+updateDrawButtons();
+if (mode === 'road' || mode === 'polygon') {
+isDrawing = true; drawPoints = []; map.getContainer().style.cursor = 'crosshair';
+showNotification(mode === 'road' ? '🛣️ انقر لرسم طريق (مرتين للإنهاء)' : '🏫 انقر لرسم مضلع', 'info');
+} else if (mode === 'point') {
+map.getContainer().style.cursor = 'crosshair';
+showNotification('📍 انقر على الخريطة لإضافة نقطة', 'info');
+} else if (mode === 'edit') { enableDrawEditing(); }
+else if (mode === 'delete') { map.getContainer().style.cursor = 'pointer'; showNotification('🗑️ انقر للحذف', 'warning'); }
+}
+
+function setMeasureMode(mode) {
+stopDrawing();
+stopMeasuring();
+measureMode = mode;
+measurePoints = [];
+if (measureLayer) map.removeLayer(measureLayer);
+measureLayer = L.featureGroup().addTo(map);
+updateDrawButtons();
+map.getContainer().style.cursor = 'crosshair';
+document.getElementById('measureInfo').classList.add('show');
+document.getElementById('measureText').textContent = 'اضغط لبدء القياس';
+}
+
+function stopMeasuring() {
+measureMode = null;
+measurePoints = [];
+if (measureLayer) { map.removeLayer(measureLayer); measureLayer = null; }
+clearMeasureLabels();
+if (areaTooltip && map.hasLayer(areaTooltip)) { map.removeLayer(areaTooltip); areaTooltip = null; }
+document.getElementById('measureInfo').classList.remove('show');
+updateDrawButtons();
+map.getContainer().style.cursor = '';
+}
+
+function updateDrawButtons() {
+document.getElementById('btnDrawRoad').classList.toggle('active', currentDrawMode === 'road');
+document.getElementById('btnDrawPolygon').classList.toggle('active', currentDrawMode === 'polygon');
+document.getElementById('btnAddPoint').classList.toggle('active', currentDrawMode === 'point');
+document.getElementById('btnDrawEdit').classList.toggle('active', currentDrawMode === 'edit');
+document.getElementById('btnDrawDelete').classList.toggle('active', currentDrawMode === 'delete');
+document.getElementById('btnMeasureDistance').classList.toggle('active', measureMode === 'distance');
+document.getElementById('btnMeasureArea').classList.toggle('active', measureMode === 'area');
+}
+
+function stopDrawing() {
+isDrawing = false; drawPoints = [];
+if (tempLine) { map.removeLayer(tempLine); tempLine = null; }
+if (tempPolygon) { map.removeLayer(tempPolygon); tempPolygon = null; }
+disableDrawEditing(); map.getContainer().style.cursor = '';
+}
+
+map.on('click', function(e) {
+if (!isAuthenticated) return;
+if (measureMode) {
+if (measureMode === 'distance') {
+measurePoints.push(e.latlng);
+L.circleMarker(e.latlng, {radius: 5, color: '#06b6d4', fillColor: '#06b6d4', fillOpacity: 1}).addTo(measureLayer);
+if (measurePoints.length > 1) {
+measureLayer.clearLayers();
+L.polyline(measurePoints, {color: '#06b6d4', weight: 3, dashArray: '5,10'}).addTo(measureLayer);
+measurePoints.forEach(p => L.circleMarker(p, {radius: 5, color: '#06b6d4', fillColor: '#06b6d4', fillOpacity: 1}).addTo(measureLayer));
+}
+addDistanceLabels(measurePoints);
+const dist = calculateDistance(measurePoints);
+document.getElementById('measureText').textContent = `المسافة: ${formatDistance(dist)}`;
+} else if (measureMode === 'area') {
+if (measurePoints.length >= 3) {
+const firstPoint = map.latLngToContainerPoint(measurePoints[0]);
+const clickPoint = map.latLngToContainerPoint(e.latlng);
+if (Math.sqrt(Math.pow(firstPoint.x - clickPoint.x, 2) + Math.pow(firstPoint.y - clickPoint.y, 2)) < 15) {
+finishMeasuring();
+return;
+}
+}
+measurePoints.push(e.latlng);
+measureLayer.clearLayers();
+if (measurePoints.length >= 3) {
+L.polygon(measurePoints, {color: '#06b6d4', weight: 2, fillColor: '#06b6d4', fillOpacity: 0.2}).addTo(measureLayer);
+} else if (measurePoints.length === 2) {
+L.polyline(measurePoints, {color: '#06b6d4', weight: 2}).addTo(measureLayer);
+}
+measurePoints.forEach(p => L.circleMarker(p, {radius: 5, color: '#06b6d4', fillColor: '#06b6d4', fillOpacity: 1}).addTo(measureLayer));
+if (measurePoints.length >= 3) {
+const area = calculateArea(measurePoints);
+const perimeter = calculateDistance([...measurePoints, measurePoints[0]]);
+document.getElementById('measureText').innerHTML = `المساحة: ${formatArea(area)} | المحيط: ${formatDistance(perimeter)}`;
+}
+}
+return;
+}
+if (!currentDrawMode) return;
+if (currentDrawMode === 'delete') { handleDeleteClick(e); return; }
+if (currentDrawMode === 'point') {
+pendingPointLocation = e.latlng;
+openAddPointModal();
+return;
+}
+if (currentDrawMode === 'road') { drawPoints.push(e.latlng); updateTempLine(); }
+else if (currentDrawMode === 'polygon') {
+if (drawPoints.length >= 3) {
+const firstPoint = map.latLngToContainerPoint(drawPoints[0]);
+const clickPoint = map.latLngToContainerPoint(e.latlng);
+if (Math.sqrt(Math.pow(firstPoint.x - clickPoint.x, 2) + Math.pow(firstPoint.y - clickPoint.y, 2)) < 15) { finishPolygon(); return; }
+}
+drawPoints.push(e.latlng); updateTempPolygon();
+}
+});
+
+map.on('dblclick', function(e) {
+if (measureMode === 'distance' && measurePoints.length >= 2) { finishMeasuring(); return; }
+if (!isAuthenticated || currentDrawMode !== 'road') return;
+L.DomEvent.stopPropagation(e);
+if (drawPoints.length >= 2) finishRoad();
+});
+
+map.on('mousemove', function(e) {
+if (measureMode === 'distance' && measurePoints.length > 0) {
+const previewPoints = [...measurePoints, e.latlng];
+const dist = calculateDistance(previewPoints);
+document.getElementById('measureText').textContent = `المسافة: ${formatDistance(dist)}`;
+if (measureLayer) {
+measureLayer.clearLayers();
+L.polyline(measurePoints, {color: '#06b6d4', weight: 3, dashArray: '5,10'}).addTo(measureLayer);
+L.polyline(previewPoints, {color: '#06b6d4', weight: 2, opacity: 0.5}).addTo(measureLayer);
+measurePoints.forEach(p => L.circleMarker(p, {radius: 5, color: '#06b6d4', fillColor: '#06b6d4', fillOpacity: 1}).addTo(measureLayer));
+}
+addDistanceLabels(previewPoints);
+}
+if (measureMode === 'area' && measurePoints.length >= 2) {
+const previewPoints = [...measurePoints, e.latlng];
+if (measureLayer) {
+measureLayer.clearLayers();
+L.polygon(previewPoints, {color: '#06b6d4', weight: 2, fillColor: '#06b6d4', fillOpacity: 0.2}).addTo(measureLayer);
+measurePoints.forEach(p => L.circleMarker(p, {radius: 5, color: '#06b6d4', fillColor: '#06b6d4', fillOpacity: 1}).addTo(measureLayer));
+}
+if (previewPoints.length >= 3) {
+const area = calculateArea(previewPoints);
+const perimeter = calculateDistance([...previewPoints, previewPoints[0]]);
+document.getElementById('measureText').innerHTML = `المساحة: ${formatArea(area)} | المحيط: ${formatDistance(perimeter)}`;
+}
+}
+if (measureMode === 'area' && measurePoints.length >= 3) {
+const area = calculateArea(measurePoints);
+const perimeter = calculateDistance([...measurePoints, measurePoints[0]]);
+if (!areaTooltip) {
+areaTooltip = L.tooltip({permanent: false, direction: 'center', className: 'measure-area-tooltip', opacity: 1, interactive: false});
+}
+const polygon = L.polygon(measurePoints);
+if (polygon.getBounds().contains(e.latlng)) {
+areaTooltip.setLatLng(e.latlng);
+areaTooltip.setContent(`<div class="measure-area-tooltip-content">${formatArea(area)}<span class="area-perimeter">المحيط: ${formatDistance(perimeter)}</span></div>`);
+if (!map.hasLayer(areaTooltip)) areaTooltip.addTo(map);
+} else {
+if (map.hasLayer(areaTooltip)) map.removeLayer(areaTooltip);
+}
+}
+if (!isDrawing || drawPoints.length === 0) return;
+if (currentDrawMode === 'road' && tempLine) tempLine.setLatLngs([...drawPoints, e.latlng]);
+else if (currentDrawMode === 'polygon' && tempPolygon) {
+if (drawPoints.length === 1) tempLine.setLatLngs([...drawPoints, e.latlng, drawPoints[0]]);
+else { tempPolygon.setLatLngs([...drawPoints, e.latlng]); if (tempLine) tempLine.setLatLngs([e.latlng, drawPoints[0]]); }
+}
+});
+
+function finishMeasuring() {
+if (measureMode === 'distance' && measurePoints.length >= 2) {
+const dist = calculateDistance(measurePoints);
+const polyline = L.polyline(measurePoints, {color: '#06b6d4', weight: 4});
+polyline.bindPopup(`📏 مسافة: ${formatDistance(dist)}`);
+polyline._drawType = 'measure_distance';
+drawnItems.addLayer(polyline);
+addDistanceLabels(measurePoints);
+showNotification(`📏 تم قياس: ${formatDistance(dist)}`, 'success');
+} else if (measureMode === 'area' && measurePoints.length >= 3) {
+const area = calculateArea(measurePoints);
+const perimeter = calculateDistance([...measurePoints, measurePoints[0]]);
+const polygon = L.polygon(measurePoints, {color: '#06b6d4', weight: 2, fillColor: '#06b6d4', fillOpacity: 0.3});
+polygon.bindPopup(`📐 مساحة: ${formatArea(area)}<br>المحيط: ${formatDistance(perimeter)}`);
+polygon._drawType = 'measure_area';
+drawnItems.addLayer(polygon);
+showNotification(`📐 تم قياس: ${formatArea(area)}`, 'success');
+}
+stopMeasuring();
+}
+
+function updateTempLine() {
+if (tempLine) map.removeLayer(tempLine);
+tempLine = L.polyline(drawPoints, { color: currentDrawColor, weight: currentDrawWeight, opacity: currentDrawOpacity, dashArray: '8,8' }).addTo(map);
+}
+
+function updateTempPolygon() {
+if (drawPoints.length >= 2) {
+if (tempPolygon) map.removeLayer(tempPolygon);
+tempPolygon = L.polygon(drawPoints, { color: currentDrawColor, weight: 2, fillColor: currentDrawColor, fillOpacity: currentDrawOpacity * 0.3 }).addTo(map);
+}
+if (drawPoints.length >= 1) {
+if (tempLine) map.removeLayer(tempLine);
+tempLine = L.polyline([drawPoints[drawPoints.length - 1], drawPoints[0]], { color: currentDrawColor, weight: 1, opacity: 0.5 }).addTo(map);
+}
+}
+
+function finishRoad() {
+const road = L.polyline(drawPoints, { color: currentDrawColor, weight: currentDrawWeight, opacity: currentDrawOpacity, smoothFactor: 1.5 });
+road.bindPopup('🛣️ طريق'); road._drawType = 'road'; road._drawColor = currentDrawColor; road._drawWeight = currentDrawWeight; road._drawOpacity = currentDrawOpacity;
+drawnItems.addLayer(road); roadsLayer.addLayer(road); stopDrawing(); currentDrawMode = null; updateDrawButtons(); saveDrawnData(); updateEditButtons();
+showNotification('🛣️ تم رسم طريق', 'success');
+}
+
+function finishPolygon() {
+const polygon = L.polygon(drawPoints, { color: currentDrawColor, weight: 2, fillColor: currentDrawColor, fillOpacity: currentDrawOpacity * 0.3, smoothFactor: 1.5 });
+polygon.bindPopup('🏫 مضلع'); polygon._drawType = 'polygon'; polygon._drawColor = currentDrawColor; polygon._drawOpacity = currentDrawOpacity;
+drawnItems.addLayer(polygon); polygonsLayer.addLayer(polygon); stopDrawing(); currentDrawMode = null; updateDrawButtons(); saveDrawnData(); updateEditButtons();
+showNotification('🏫 تم رسم مضلع', 'success');
+}
+
+let pendingPointLocation = null;
+
+function openAddPointModal() {
+document.getElementById('addPointModal').classList.add('show');
+document.getElementById('pointName').value = '';
+document.getElementById('pointCategory').value = '';
+document.getElementById('pointDescription').value = '';
+document.getElementById('pointLat').value = pendingPointLocation.lat.toFixed(6);
+document.getElementById('pointLng').value = pendingPointLocation.lng.toFixed(6);
+setTimeout(() => document.getElementById('pointName').focus(), 300);
+}
+
+function closeAddPointModal() {
+document.getElementById('addPointModal').classList.remove('show');
+pendingPointLocation = null;
+}
+
+function saveNewPoint() {
+const name = document.getElementById('pointName').value.trim();
+const category = document.getElementById('pointCategory').value.trim();
+const description = document.getElementById('pointDescription').value.trim();
+const lat = parseFloat(document.getElementById('pointLat').value);
+const lng = parseFloat(document.getElementById('pointLng').value);
+if (!name) { showNotification('⚠️ أدخل اسم النقطة', 'error'); return; }
+if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+showNotification('⚠️ إحداثيات غير صحيحة', 'error'); return;
+}
+const point = { id: Date.now(), name, category: category || 'عام', description, lat, lng };
+customPoints.push(point);
+addCustomPointMarker(point);
+saveCustomPoints();
+closeAddPointModal();
+currentDrawMode = null;
+updateDrawButtons();
+map.getContainer().style.cursor = '';
+showNotification(`📍 تم إضافة: ${name}`, 'success');
+}
+
+function addCustomPointMarker(point) {
+const icon = L.divIcon({
+className: 'custom-point-wrapper',
+html: `<div class="custom-point-dot ${editMode ? 'editable' : ''}" style="width:14px;height:14px;background:#8b5cf6"></div>`,
+iconSize: [14, 14],
+iconAnchor: [7, 7]
+});
+const marker = L.marker([point.lat, point.lng], {icon: icon, draggable: editMode});
+marker.pointData = point;
+
+marker.on('click', function() {
+if (editMode) {
+openEditPointModal(point.id);
+return;
+}
+const popup = `<div class="school-popup">
+<div class="popup-header">
+<div class="popup-header-content">
+<div class="popup-icon" style="background:rgba(139,92,246,0.3)"><i class="fas fa-map-pin"></i></div>
+<h3 class="popup-title">${point.name}</h3>
+<div class="popup-subtitle"><i class="fas fa-tag"></i><span>${point.category}</span></div>
+</div>
+</div>
+<div class="popup-body">
+<div class="popup-section">
+<div class="popup-section-title"><i class="fas fa-info-circle"></i><span>معلومات النقطة</span></div>
+${point.description ? `<div class="popup-info-item"><div class="popup-info-icon" style="color:#8b5cf6"><i class="fas fa-align-left"></i></div><div class="popup-info-content"><div class="popup-info-label">الوصف</div><div class="popup-info-value">${point.description}</div></div></div>` : ''}
+<div class="popup-info-item"><div class="popup-info-icon" style="color:#8b5cf6"><i class="fas fa-satellite"></i></div><div class="popup-info-content"><div class="popup-info-label">الإحداثيات</div><div class="popup-info-value">${point.lat.toFixed(6)}°N, ${point.lng.toFixed(6)}°E</div></div></div>
+</div>
+<div class="popup-actions">
+<button class="popup-btn btn-dir" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${point.lat},${point.lng}','_blank')"><i class="fas fa-route"></i><span>الاتجاهات</span></button>
+<button class="popup-btn btn-copy" onclick="navigator.clipboard.writeText('${point.lat},${point.lng}')"><i class="fas fa-copy"></i><span>نسخ</span></button>
+<button class="popup-btn btn-edit-data" onclick="openEditPointModal(${point.id})"><i class="fas fa-edit"></i><span>تعديل البيانات والموقع</span></button>
+</div>
+</div>
+</div>`;
+marker.bindPopup(popup, {maxWidth: 380}).openPopup();
+});
+
+marker.on('dragend', function(e) {
+const pos = e.target.getLatLng();
+point.lat = pos.lat;
+point.lng = pos.lng;
+saveCustomPoints();
+showNotification(`✅ تم نقل: ${point.name}`, 'success');
+});
+
+marker._updateIcon = function() {
+const dot = this.getElement()?.querySelector('.custom-point-dot');
+if (dot) {
+dot.style.background = '#8b5cf6';
+if (editMode) {
+dot.classList.add('editable');
+this.dragging.enable();
+this.options.draggable = true;
+} else {
+dot.classList.remove('editable');
+this.dragging.disable();
+this.options.draggable = false;
+}
+}
+};
+marker.on('add', marker._updateIcon);
+
+customPointsLayer.addLayer(marker);
+allCustomMarkers.push(marker);
+}
+
+function openEditPointModal(id) {
+const point = customPoints.find(p => p.id === id);
+if (!point) return;
+document.getElementById('editPointId').value = id;
+document.getElementById('editPointName').value = point.name;
+document.getElementById('editPointCategory').value = point.category;
+document.getElementById('editPointDescription').value = point.description;
+document.getElementById('editPointLat').value = point.lat.toFixed(6);
+document.getElementById('editPointLng').value = point.lng.toFixed(6);
+document.getElementById('previewInfoBar').classList.remove('show');
+document.getElementById('previewActions').style.display = 'none';
+document.getElementById('btnPreviewLocation').style.display = 'flex';
+document.getElementById('btnPreviewLocation').innerHTML = '<i class="fas fa-eye"></i> معاينة الموقع الجديد على الخريطة';
+document.getElementById('btnSaveEditPoint').disabled = false;
+document.getElementById('btnSaveEditPoint').style.opacity = '1';
+cancelPreview(true);
+document.getElementById('editPointModal').classList.add('show');
+}
+
+function closeEditPointModal() {
+cancelPreview(true);
+document.getElementById('editPointModal').classList.remove('show');
+}
+
+function previewNewLocation() {
+const id = parseInt(document.getElementById('editPointId').value);
+const point = customPoints.find(p => p.id === id);
+if (!point) return;
+const newLat = parseFloat(document.getElementById('editPointLat').value);
+const newLng = parseFloat(document.getElementById('editPointLng').value);
+if (isNaN(newLat) || isNaN(newLng) || newLat < -90 || newLat > 90 || newLng < -180 || newLng > 180) {
+showNotification('⚠️ إحداثيات غير صحيحة', 'error');
+return;
+}
+previewOldLatLng = L.latLng(point.lat, point.lng);
+previewNewLatLng = L.latLng(newLat, newLng);
+previewOriginalView = { center: map.getCenter(), zoom: map.getZoom() };
+previewMode = true;
+const distance = previewOldLatLng.distanceTo(previewNewLatLng);
+document.getElementById('previewOldCoords').textContent = `${point.lat.toFixed(6)}, ${point.lng.toFixed(6)}`;
+document.getElementById('previewNewCoords').textContent = `${newLat.toFixed(6)}, ${newLng.toFixed(6)}`;
+document.getElementById('previewDistance').textContent = formatDistance(distance);
+document.getElementById('previewInfoBar').classList.add('show');
+if (previewMarker && map.hasLayer(previewMarker)) map.removeLayer(previewMarker);
+if (previewLine && map.hasLayer(previewLine)) map.removeLayer(previewLine);
+const previewIcon = L.divIcon({
+className: 'preview-point-wrapper',
+html: `<div class="preview-marker-dot" style="width:20px;height:20px;"></div>`,
+iconSize: [20, 20],
+iconAnchor: [10, 10]
+});
+previewMarker = L.marker([newLat, newLng], {icon: previewIcon, interactive: false, zIndexOffset: 2000});
+previewMarker.addTo(map);
+previewLine = L.polyline([previewOldLatLng, previewNewLatLng], {
+color: '#8b5cf6',
+weight: 3,
+dashArray: '8,8',
+opacity: 0.8
+}).addTo(map);
+const bounds = L.latLngBounds([previewOldLatLng, previewNewLatLng]);
+map.fitBounds(bounds.pad(0.5), {animate: true, duration: 0.8});
+document.getElementById('btnPreviewLocation').style.display = 'none';
+document.getElementById('previewActions').style.display = 'flex';
+document.getElementById('editPointLat').classList.add('preview-active');
+document.getElementById('editPointLng').classList.add('preview-active');
+showNotification('👁️ معاينة الموقع الجديد - النقطة الومضية هي الموقع الجديد', 'info');
+}
+
+function cancelPreview(silent = false) {
+if (!previewMode && !silent) return;
+previewMode = false;
+if (previewMarker && map.hasLayer(previewMarker)) map.removeLayer(previewMarker);
+if (previewLine && map.hasLayer(previewLine)) map.removeLayer(previewLine);
+previewMarker = null; previewLine = null;
+map.eachLayer(layer => {
+if (layer instanceof L.Marker && layer.options.interactive === false &&
+(layer.options.className === 'old-point-wrapper' || layer.options.className === 'preview-point-wrapper')) {
+map.removeLayer(layer);
+}
+});
+if (previewOriginalView) {
+map.setView(previewOriginalView.center, previewOriginalView.zoom, {animate: true, duration: 0.5});
+previewOriginalView = null;
+}
+document.getElementById('previewInfoBar').classList.remove('show');
+document.getElementById('previewActions').style.display = 'none';
+document.getElementById('btnPreviewLocation').style.display = 'flex';
+document.getElementById('btnPreviewLocation').innerHTML = '<i class="fas fa-eye"></i> معاينة الموقع الجديد على الخريطة';
+document.getElementById('btnSaveEditPoint').disabled = false;
+document.getElementById('btnSaveEditPoint').style.opacity = '1';
+document.getElementById('editPointLat').classList.remove('preview-active');
+document.getElementById('editPointLng').classList.remove('preview-active');
+if (!silent) showNotification('↩️ تم إلغاء المعاينة', 'info');
+}
+
+function saveEditPoint() {
+const id = parseInt(document.getElementById('editPointId').value);
+const point = customPoints.find(p => p.id === id);
+if (!point) return;
+const newName = document.getElementById('editPointName').value.trim();
+const newCategory = document.getElementById('editPointCategory').value.trim();
+const newDescription = document.getElementById('editPointDescription').value.trim();
+const newLat = parseFloat(document.getElementById('editPointLat').value);
+const newLng = parseFloat(document.getElementById('editPointLng').value);
+if (newName) point.name = newName;
+if (newCategory) point.category = newCategory;
+point.description = newDescription;
+let locationChanged = false;
+if (!isNaN(newLat) && !isNaN(newLng) && newLat >= -90 && newLat <= 90 && newLng >= -180 && newLng <= 180) {
+if (Math.abs(point.lat - newLat) > 0.0000001 || Math.abs(point.lng - newLng) > 0.0000001) {
+const distance = L.latLng(point.lat, point.lng).distanceTo(L.latLng(newLat, newLng));
+const confirmMsg = `هل تريد نقل النقطة "${point.name}" إلى الموقع الجديد؟\n\n` +
+`📍 الموقع الحالي: ${point.lat.toFixed(6)}, ${point.lng.toFixed(6)}\n` +
+`📍 الموقع الجديد: ${newLat.toFixed(6)}, ${newLng.toFixed(6)}\n` +
+`📏 مسافة النقل: ${formatDistance(distance)}`;
+if (!confirm(confirmMsg)) return;
+point.lat = newLat;
+point.lng = newLng;
+locationChanged = true;
+}
+}
+const marker = allCustomMarkers.find(m => m.pointData.id === id);
+if (marker) {
+marker.unbindPopup();
+if (locationChanged) marker.setLatLng([newLat, newLng]);
+marker._updateIcon();
+}
+cancelPreview(true);
+saveCustomPoints();
+closeEditPointModal();
+showNotification(`✅ تم حفظ التعديلات${locationChanged ? ' ونقل النقطة' : ''}`, 'success');
+}
+
+function saveCustomPoints() {
+try { localStorage.setItem('idlib_custom_points', JSON.stringify(customPoints)); } catch(e) {}
+}
+
+function loadCustomPoints() {
+try {
+const saved = localStorage.getItem('idlib_custom_points');
+if (saved) {
+customPoints = JSON.parse(saved);
+customPoints.forEach(point => addCustomPointMarker(point));
+}
+} catch(e) {}
+}
+
+function handleDeleteClick(e) {
+let deleted = false;
+const toDelete = [];
+polygonsLayer.eachLayer(layer => {
+if (layer instanceof L.Polygon && layer.getBounds().contains(e.latlng)) {
+toDelete.push(layer);
+}
+});
+roadsLayer.eachLayer(layer => {
+if (layer instanceof L.Polyline) {
+const latlngs = layer.getLatLngs();
+for (let i = 0; i < latlngs.length - 1; i++) {
+if (pointToLineDistance(e.latlng, latlngs[i], latlngs[i+1]) < 15) {
+toDelete.push(layer);
+break;
+}
+}
+}
+});
+drawnItems.eachLayer(layer => {
+if (!toDelete.includes(layer)) {
+if ((layer.getBounds && layer.getBounds().contains(e.latlng)) ||
+(layer.getLatLng && layer.getLatLng().distanceTo(e.latlng) < 20)) {
+toDelete.push(layer);
+}
+}
+});
+customPointsLayer.eachLayer(layer => {
+if (layer.getLatLng && layer.getLatLng().distanceTo(e.latlng) < 20) {
+toDelete.push(layer);
+}
+});
+if (toDelete.length > 0) {
+toDelete.forEach(layer => {
+if (layer.pointData) {
+const pointId = layer.pointData.id;
+customPoints = customPoints.filter(p => p.id !== pointId);
+allCustomMarkers = allCustomMarkers.filter(m => m.pointData.id !== pointId);
+customPointsLayer.removeLayer(layer);
+saveCustomPoints();
+} else {
+drawnItems.removeLayer(layer);
+roadsLayer.removeLayer(layer);
+polygonsLayer.removeLayer(layer);
+}
+});
+saveDrawnData(); updateEditButtons();
+showNotification(`🗑️ تم حذف ${toDelete.length} عنصر`, 'info');
+}
+}
+
+function pointToLineDistance(point, lineStart, lineEnd) {
+const x = point.lng, y = point.lat;
+const x1 = lineStart.lng, y1 = lineStart.lat;
+const x2 = lineEnd.lng, y2 = lineEnd.lat;
+const A = x - x1, B = y - y1, C = x2 - x1, D = y2 - y1;
+const dot = A * C + B * D;
+const lenSq = C * C + D * D;
+let param = -1;
+if (lenSq !== 0) param = dot / lenSq;
+let xx, yy;
+if (param < 0) { xx = x1; yy = y1; }
+else if (param > 1) { xx = x2; yy = y2; }
+else { xx = x1 + param * C; yy = y1 + param * D; }
+const dx = x - xx, dy = y - yy;
+return map.latLngToContainerPoint(L.latLng(y, x)).distanceTo(map.latLngToContainerPoint(L.latLng(yy, xx)));
+}
+
+function enableDrawEditing() {
+drawnItems.eachLayer(function(layer) { if (layer.editing) { layer.editing.enable(); layer._editingEnabled = true; } });
+allCustomMarkers.forEach(m => { m.dragging.enable(); m.options.draggable = true; m._updateIcon(); });
+showNotification('✏️ اسحب للتعديل', 'info');
+}
+
+function disableDrawEditing() {
+drawnItems.eachLayer(function(layer) { if (layer.editing && layer._editingEnabled) { layer.editing.disable(); layer._editingEnabled = false; } });
+allCustomMarkers.forEach(m => { m.dragging.disable(); m.options.draggable = false; m._updateIcon(); });
+}
+
+function saveDrawnData() {
+try {
+const roadsData = [], polygonsData = [];
+roadsLayer.eachLayer(l => roadsData.push({ latlngs: l.getLatLngs().map(ll => [ll.lat, ll.lng]), color: l._drawColor||'#fbbf24', weight: l._drawWeight||4, opacity: l._drawOpacity||0.8 }));
+polygonsLayer.eachLayer(l => polygonsData.push({ latlngs: l.getLatLngs()[0].map(ll => [ll.lat, ll.lng]), color: l._drawColor||'#3b82f6', opacity: l._drawOpacity||0.8 }));
+localStorage.setItem('idlib_drawn_roads', JSON.stringify(roadsData));
+localStorage.setItem('idlib_drawn_polygons', JSON.stringify(polygonsData));
+} catch(e) {}
+}
+
+function loadDrawnData() {
+try {
+const savedRoads = localStorage.getItem('idlib_drawn_roads');
+if (savedRoads) JSON.parse(savedRoads).forEach(d => {
+const road = L.polyline(d.latlngs, { color: d.color||'#fbbf24', weight: d.weight||4, opacity: d.opacity||0.8, smoothFactor: 1.5 });
+road.bindPopup('🛣️ طريق'); road._drawType = 'road'; road._drawColor = d.color; road._drawWeight = d.weight; road._drawOpacity = d.opacity;
+drawnItems.addLayer(road); roadsLayer.addLayer(road);
+});
+const savedPolygons = localStorage.getItem('idlib_drawn_polygons');
+if (savedPolygons) JSON.parse(savedPolygons).forEach(d => {
+const polygon = L.polygon(d.latlngs, { color: d.color||'#3b82f6', weight: 2, fillColor: d.color||'#3b82f6', fillOpacity: (d.opacity||0.8)*0.3, smoothFactor: 1.5 });
+polygon.bindPopup('🏫 مضلع'); polygon._drawType = 'polygon'; polygon._drawColor = d.color; polygon._drawOpacity = d.opacity;
+drawnItems.addLayer(polygon); polygonsLayer.addLayer(polygon);
+});
+} catch(e) {}
+}
+
+document.getElementById('btnDrawRoad').onclick = startDrawingRoad;
+document.getElementById('btnDrawPolygon').onclick = startDrawingPolygon;
+document.getElementById('btnAddPoint').onclick = startAddingPoint;
+document.getElementById('btnDrawEdit').onclick = function() { if (!isAuthenticated) { openPasswordModal(); return; } setDrawMode('edit'); };
+document.getElementById('btnDrawDelete').onclick = function() { if (!isAuthenticated) { openPasswordModal(); return; } setDrawMode('delete'); };
+document.getElementById('btnMeasureDistance').onclick = startMeasuringDistance;
+document.getElementById('btnMeasureArea').onclick = startMeasuringArea;
+
+document.querySelectorAll('.color-swatch').forEach(s => s.addEventListener('click', function() {
+document.querySelectorAll('.color-swatch').forEach(x => x.classList.remove('active'));
+this.classList.add('active'); currentDrawColor = this.dataset.color; document.getElementById('customColor').value = currentDrawColor;
+}));
+document.getElementById('customColor').addEventListener('input', function() { currentDrawColor = this.value; document.querySelectorAll('.color-swatch').forEach(x => x.classList.remove('active')); });
+document.getElementById('opacitySlider').addEventListener('input', function() { currentDrawOpacity = this.value / 100; document.getElementById('opacityVal').textContent = this.value + '%'; });
+document.getElementById('weightSlider').addEventListener('input', function() { currentDrawWeight = parseInt(this.value); document.getElementById('weightVal').textContent = this.value; });
+
+document.getElementById('btnClearRoads').onclick = function() {
+if (!isAuthenticated) { openPasswordModal(); return; }
+if (!confirm('حذف جميع الطرق؟')) return;
+roadsLayer.clearLayers();
+const rem = []; drawnItems.eachLayer(l => { if (l._drawType !== 'road') rem.push(l); });
+drawnItems.clearLayers(); rem.forEach(l => drawnItems.addLayer(l));
+saveDrawnData(); updateEditButtons(); showNotification('🗑️ تم الحذف', 'info');
+};
+
+document.getElementById('btnClearPolygons').onclick = function() {
+if (!isAuthenticated) { openPasswordModal(); return; }
+if (!confirm('حذف جميع المضلعات؟')) return;
+polygonsLayer.clearLayers();
+const rem = []; drawnItems.eachLayer(l => { if (l._drawType !== 'polygon') rem.push(l); });
+drawnItems.clearLayers(); rem.forEach(l => drawnItems.addLayer(l));
+saveDrawnData(); updateEditButtons(); showNotification('🗑️ تم الحذف', 'info');
+};
+
+document.getElementById('btnClearPoints').onclick = function() {
+if (!isAuthenticated) { openPasswordModal(); return; }
+if (!confirm('حذف جميع النقاط الموضعية؟')) return;
+customPoints = [];
+customPointsLayer.clearLayers();
+allCustomMarkers = [];
+saveCustomPoints();
+updateEditButtons();
+showNotification('🗑️ تم الحذف', 'info');
+};
+
+document.getElementById('layerRoads').addEventListener('change', e => e.target.checked ? map.addLayer(roadsLayer) : map.removeLayer(roadsLayer));
+document.getElementById('layerPolygons').addEventListener('change', e => e.target.checked ? map.addLayer(polygonsLayer) : map.removeLayer(polygonsLayer));
+document.getElementById('layerCustomPoints').addEventListener('change', e => e.target.checked ? map.addLayer(customPointsLayer) : map.removeLayer(customPointsLayer));
+
+function updateScale(){
+const zoom = map.getZoom(), center = map.getCenter();
+const metersPerPixel = 156543.03392 * Math.cos(center.lat * Math.PI / 180) / Math.pow(2, zoom);
+const scaleMeters = 100 * metersPerPixel;
+let scaleText = scaleMeters < 100 ? `${Math.round(scaleMeters)} م` : scaleMeters < 1000 ? `${Math.round(scaleMeters/10)*10} م` : scaleMeters < 10000 ? `${(scaleMeters/1000).toFixed(1)} كم` : `${Math.round(scaleMeters/1000)} كم`;
+document.getElementById('scaleValue').textContent = scaleText;
+}
+
+document.querySelectorAll('input[name="basemap"]').forEach(r => r.addEventListener('change', e => {
+Object.values(basemaps).forEach(l => map.removeLayer(l)); basemaps[e.target.value].addTo(map);
+}));
+document.getElementById('layerBoundaries').addEventListener('change', e => e.target.checked ? map.addLayer(overlays.boundaries) : map.removeLayer(overlays.boundaries));
+
+function makeDraggable(element){
+let pos1=0,pos2=0,pos3=0,pos4=0;
+const header = element.querySelector('.panel-header');
+if(!header) return;
+header.onmousedown = dragMouseDown; header.ontouchstart = dragMouseDown;
+function dragMouseDown(e){
+e=e||window.event; if(e.touches)e=e.touches[0]; e.preventDefault();
+pos3=e.clientX; pos4=e.clientY;
+document.onmouseup=closeDragElement; document.onmousemove=elementDrag;
+document.ontouchend=closeDragElement; document.ontouchmove=elementDrag;
+element.style.zIndex=10000;
+}
+function elementDrag(e){
+e=e||window.event; if(e.touches)e=e.touches[0]; e.preventDefault();
+pos1=pos3-e.clientX; pos2=pos4-e.clientY; pos3=e.clientX; pos4=e.clientY;
+element.style.top=(element.offsetTop-pos2)+"px"; element.style.left=(element.offsetLeft-pos1)+"px";
+element.style.bottom='auto'; element.style.right='auto';
+}
+function closeDragElement(){
+document.onmouseup=null; document.onmousemove=null; document.ontouchend=null; document.ontouchmove=null;
+element.style.zIndex=999;
+savePanelsState();
+}
+}
+document.querySelectorAll('.glass-panel, .mouse-coords-panel').forEach(panel => makeDraggable(panel));
+
+function makeResizable(element) {
+const handles = ['n', 'e', 's', 'w', 'ne', 'nw', 'se', 'sw'];
+handles.forEach(dir => {
+const handle = document.createElement('div');
+handle.className = `resize-handle resize-${dir}`;
+element.appendChild(handle);
+handle.addEventListener('mousedown', initResize);
+handle.addEventListener('touchstart', initResize);
+});
+let startX, startY, startWidth, startHeight, startLeft, startTop, resizeDir;
+function initResize(e) {
+e.preventDefault(); e.stopPropagation();
+const touch = e.touches ? e.touches[0] : e;
+startX = touch.clientX; startY = touch.clientY;
+const rect = element.getBoundingClientRect();
+element.style.top = rect.top + 'px'; element.style.left = rect.left + 'px';
+element.style.right = 'auto'; element.style.bottom = 'auto';
+startWidth = rect.width; startHeight = rect.height; startLeft = rect.left; startTop = rect.top;
+resizeDir = e.target.className.replace('resize-handle resize-', '');
+document.addEventListener('mousemove', resize); document.addEventListener('touchmove', resize);
+document.addEventListener('mouseup', stopResize); document.addEventListener('touchend', stopResize);
+element.style.zIndex = 10001;
+}
+function resize(e) {
+const touch = e.touches ? e.touches[0] : e;
+const dx = touch.clientX - startX, dy = touch.clientY - startY;
+let newWidth = startWidth, newHeight = startHeight, newLeft = startLeft, newTop = startTop;
+if (resizeDir.includes('e')) newWidth = startWidth + dx;
+if (resizeDir.includes('s')) newHeight = startHeight + dy;
+if (resizeDir.includes('w')) { newWidth = startWidth - dx; newLeft = startLeft + dx; }
+if (resizeDir.includes('n')) { newHeight = startHeight - dy; newTop = startTop + dy; }
+if (newWidth > 150) { element.style.width = newWidth + 'px'; if (resizeDir.includes('w')) element.style.left = newLeft + 'px'; }
+if (newHeight > 100) { element.style.height = newHeight + 'px'; if (resizeDir.includes('n')) element.style.top = newTop + 'px'; }
+}
+function stopResize() {
+document.removeEventListener('mousemove', resize); document.removeEventListener('touchmove', resize);
+document.removeEventListener('mouseup', stopResize); document.removeEventListener('touchend', stopResize);
+element.style.zIndex = 999;
+savePanelsState();
+}
+}
+document.querySelectorAll('#sidePanel, #legendPanel, #layersPanel, #drawToolsPanel, #mouseCoordsPanel, #scalePanel, #infoPanel').forEach(panel => makeResizable(panel));
+
+document.querySelectorAll('.toggle-btn').forEach(btn => {
+btn.addEventListener('click', function() {
+const panel = this.closest('.glass-panel, .mouse-coords-panel');
+if(panel) {
+panel.classList.toggle('collapsed');
+if(panel.classList.contains('collapsed')) { this.classList.remove('fa-minus'); this.classList.add('fa-plus'); }
+else { this.classList.remove('fa-plus'); this.classList.add('fa-minus'); }
+savePanelsState();
+}
+});
+});
+
+map.on('mousemove', function(e){
+document.getElementById('mouseLat').textContent = e.latlng.lat.toFixed(6) + '°N';
+document.getElementById('mouseLng').textContent = e.latlng.lng.toFixed(6) + '°E';
+document.getElementById('mouseZoom').textContent = 'Z' + map.getZoom();
+const center = map.getCenter();
+let bearing = Math.atan2(e.latlng.lng - center.lng, e.latlng.lat - center.lat) * 180 / Math.PI;
+if(bearing < 0) bearing += 360;
+const directions = ['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'];
+document.getElementById('mouseBearing').textContent = directions[Math.round(bearing / 45) % 8];
+document.getElementById('mouseCoordsFull').innerHTML = `${e.latlng.lat.toFixed(6)}°N, ${e.latlng.lng.toFixed(6)}°E`;
+});
+
+map.on('zoomend', () => {
+    allMarkers.forEach(m => updateMarkerIcon(m));
+    updateScale();
+});
+map.on('moveend', () => {
+    updateScale();
+});
+
+function getMarkerColor(cert){
+if(!cert) return '#95a5a6'; if(cert.includes('احتياط')) return '#fbbf24';
+if(cert.includes('مهني')||cert.includes('شرعي')) return '#f39c12'; if(cert.includes('حاسوب')) return '#1abc9c';
+if(cert.includes('علمي')&&cert.includes('أدبي')) return '#9b59b6'; if(cert.includes('علمي')) return '#2ecc71';
+if(cert.includes('أدبي')) return '#3498db'; return '#e74c3c';
+}
+
+function createIcon(school){
+const color = getMarkerColor(school.cert);
+const isEdited = editedSchools.has(school.id);
+const isSelected = selectedMarker && selectedMarker.schoolData.id===school.id;
+const zoom = map.getZoom();
+const size = zoom>=16?14:zoom>=14?12:zoom>=12?10:8;
+let classes='marker-dot';
+if(school.reserve) classes+=' reserve';
+if(isSelected) classes+=' selected'; else if(isEdited) classes+=' edited';
+if(editMode) classes += ' draggable-hint';
+return L.divIcon({className:'custom-marker-wrapper',html:`<div class="${classes}" style="background:${color};width:${size}px;height:${size}px;"></div>`,iconSize:[size,size],iconAnchor:[size/2,size/2]});
+}
+
+function buildMap(){
+allMarkers.forEach(m=>map.removeLayer(m)); allMarkers=[];
+schools.forEach(school=>{
+const marker = L.marker([school.lat,school.lng],{icon:createIcon(school),draggable:true});
+marker.schoolData=school;
+marker.on('dragstart',(e)=>{
+if(!editMode) { e.target.dragging.disable(); return; }
+const el = e.target.getElement(); if(el) { const dot = el.querySelector('.marker-dot'); if(dot) dot.classList.add('dragging'); }
+});
+marker.on('dragend',(e)=>{
+if(!editMode) return;
+const el = e.target.getElement(); if(el) { const dot = el.querySelector('.marker-dot'); if(dot) dot.classList.remove('dragging'); }
+const pos=e.target.getLatLng();
+editHistory.push({id: school.id, oldLat: school.lat, oldLng: school.lng, newLat: pos.lat, newLng: pos.lng});
+school.lat=pos.lat; school.lng=pos.lng; editedSchools.add(school.id);
+updateMarkerIcon(marker); updateSchoolListItem(school); updateStats(); updateEditButtons();
+showNotification(`✅ تم نقل: ${school.new}`, 'success');
+});
+marker.on('click',()=>selectMarker(marker));
+marker.bindPopup(buildPopup(school),{maxWidth:380});
+allMarkers.push(marker);
+});
+applyFilters(); buildDistrictChips(); buildTypeChips();
+}
+
+function buildPopup(school){
+const isEdited = editedSchools.has(school.id);
+return `<div class="school-popup">
+<div class="popup-header"><div class="popup-header-content"><div class="popup-icon"><i class="fas fa-school"></i></div>
+<h3 class="popup-title">${school.new}</h3><div class="popup-subtitle"><i class="fas fa-map-marker-alt"></i><span>${school.district} - ${school.address}</span></div>
+<span class="popup-badge">#${school.num||'احتياط'}</span></div></div>
+<div class="popup-body"><div class="popup-section"><div class="popup-section-title"><i class="fas fa-info-circle"></i><span>معلومات المدرسة</span></div>
+<div class="popup-info-item"><div class="popup-info-icon"><i class="fas fa-history"></i></div><div class="popup-info-content"><div class="popup-info-label">الاسم القديم</div><div class="popup-info-value">${school.old}</div></div></div>
+<div class="popup-info-item"><div class="popup-info-icon"><i class="fas fa-certificate"></i></div><div class="popup-info-content"><div class="popup-info-label">نوع الشهادة</div><div class="popup-info-value">${school.cert}</div></div></div></div>
+<div class="popup-coords"><div class="popup-coords-icon"><i class="fas fa-satellite"></i></div><div><div class="popup-coords-label">الإحداثيات</div><div class="popup-coords-text">${school.lat.toFixed(6)}°N, ${school.lng.toFixed(6)}°E</div>
+${isEdited?`<div class="popup-edited"><i class="fas fa-check"></i>معدّل</div>`:''}</div></div></div>
+<div class="popup-actions"><button class="popup-btn btn-dir" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${school.lat},${school.lng}','_blank')"><i class="fas fa-route"></i><span>الاتجاهات</span></button>
+<button class="popup-btn btn-copy" onclick="navigator.clipboard.writeText('${school.lat},${school.lng}')"><i class="fas fa-copy"></i><span>نسخ</span></button></div></div>`;
+}
+
+function updateMarkerIcon(marker){marker.setIcon(createIcon(marker.schoolData));}
+function selectMarker(marker){
+if(selectedMarker) updateMarkerIcon(selectedMarker); selectedMarker=marker; updateMarkerIcon(marker);
+document.querySelectorAll('.school-item').forEach(el=>el.classList.remove('selected'));
+const listItem=document.querySelector(`[data-id="${marker.schoolData.id}"]`);
+if(listItem){listItem.classList.add('selected');listItem.scrollIntoView({behavior:'smooth',block:'nearest'});}
+}
+
+function buildTypeChips(){
+const types = ['أساسي','أساسي+أدبي','أساسي+علمي','مهني','شرعي','حاسوب','احتياط'];
+const container = document.getElementById('typeChips'); container.innerHTML='';
+types.forEach(t=>{
+const chip=document.createElement('div'); chip.className='chip type-chip active'; chip.textContent=t; chip.dataset.type=t;
+chip.onclick=()=>{ chip.classList.toggle('active'); if(chip.classList.contains('active'))activeTypes.add(t); else activeTypes.delete(t); applyFilters(); };
+container.appendChild(chip);
+}); activeTypes=new Set(types);
+}
+
+function buildDistrictChips(){
+const districts=[...new Set(schools.map(s=>s.district))];
+const container=document.getElementById('districtChips'); container.innerHTML='';
+districts.forEach(d=>{
+const chip=document.createElement('div'); chip.className='chip district-chip active'; chip.textContent=d; chip.dataset.district=d;
+chip.onclick=()=>{ chip.classList.toggle('active'); if(chip.classList.contains('active'))activeDistricts.add(d); else activeDistricts.delete(d); applyFilters(); };
+container.appendChild(chip);
+}); activeDistricts=new Set(districts);
+}
+
+function applyFilters(){
+const filter=document.getElementById('searchInput').value.toLowerCase().trim();
+let visibleCount=0;
+allMarkers.forEach(marker=>{
+const school=marker.schoolData; let show=true;
+if(!activeDistricts.has(school.district))show=false;
+if(!activeTypes.has(school.cert))show=false;
+if(filter && !(school.new.toLowerCase().includes(filter)||school.old.toLowerCase().includes(filter)||school.address.toLowerCase().includes(filter)))show=false;
+if(show){map.addLayer(marker); visibleCount++;} else {map.removeLayer(marker);}
+});
+document.getElementById('statVisible').textContent=visibleCount;
+document.getElementById('listCount').textContent=visibleCount;
+buildSchoolList(filter);
+}
+
+function buildSchoolList(filter=''){
+const list=document.getElementById('schoolList'); list.innerHTML='';
+const filtered=schools.filter(s=>{
+const matchSearch=!filter||s.new.toLowerCase().includes(filter)||s.old.toLowerCase().includes(filter)||s.address.toLowerCase().includes(filter);
+return matchSearch&&activeDistricts.has(s.district)&&activeTypes.has(s.cert);
+});
+document.getElementById('listCount').textContent=filtered.length;
+filtered.forEach(school=>{
+const isEdited=editedSchools.has(school.id);
+const item=document.createElement('div'); item.className=`school-item ${isEdited?'edited':''}`; item.dataset.id=school.id;
+item.innerHTML=`<div class="name">${school.new}</div><div class="info">${school.district} | ${school.address}</div><div class="coords">📍 ${school.lat.toFixed(5)}, ${school.lng.toFixed(5)}${isEdited?' ✏️':''}</div>`;
+item.onclick=()=>{ const marker=allMarkers.find(m=>m.schoolData.id===school.id); if(marker){map.setView([school.lat,school.lng],17);selectMarker(marker);marker.openPopup();} };
+list.appendChild(item);
+});
+}
+
+function updateSchoolListItem(school){
+const item=document.querySelector(`[data-id="${school.id}"]`);
+if(item){ const isEdited=editedSchools.has(school.id); item.classList.toggle('edited',isEdited); item.querySelector('.coords').innerHTML=`📍 ${school.lat.toFixed(5)}, ${school.lng.toFixed(5)}${isEdited?' ✏️':''}`; }
+}
+
+function updateStats(){
+const districts=new Set(schools.map(s=>s.district));
+document.getElementById('statTotal').textContent=schools.length;
+document.getElementById('statEdited').textContent=editedSchools.size;
+document.getElementById('statReserve').textContent=schools.filter(s=>s.reserve).length;
+document.getElementById('infoTotal').textContent=schools.length;
+document.getElementById('infoDistricts').textContent=districts.size;
+document.getElementById('totalBadge').textContent=`${schools.length} مركز | ${districts.size} منطقة`;
+}
+
+function updateEditButtons() {
+const btnSave = document.getElementById('btnSave');
+const btnUndo = document.getElementById('btnUndo');
+const btnReset = document.getElementById('btnReset');
+const editCount = document.getElementById('editCount');
+const totalEdits = editedSchools.size + drawnItems.getLayers().length + customPoints.length;
+if (totalEdits > 0) {
+btnSave.style.display = 'flex'; btnReset.style.display = 'flex';
+let countText = '';
+if (editedSchools.size > 0) countText += editedSchools.size + ' نقطة';
+if (drawnItems.getLayers().length > 0) countText += (countText ? ' + ' : '') + drawnItems.getLayers().length + ' شكل';
+if (customPoints.length > 0) countText += (countText ? ' + ' : '') + customPoints.length + ' موضعية';
+editCount.textContent = countText;
+} else { btnSave.style.display = 'none'; btnReset.style.display = 'none'; }
+if (editHistory.length === 0) btnUndo.style.display = 'none'; else btnUndo.style.display = 'flex';
+}
+
+document.getElementById('btnEditToggle').onclick=()=>{
+if (!isAuthenticated) { openPasswordModal(); return; }
+if (editMode) disableEditMode(); else enableEditMode();
+};
+
+function enableEditMode() {
+editMode = true;
+document.getElementById('btnEditToggle').classList.add('active');
+document.getElementById('editModeIndicator').classList.add('show');
+allMarkers.forEach(m => { m.dragging.enable(); m.options.draggable = true; updateMarkerIcon(m); });
+allCustomMarkers.forEach(m => { m.dragging.enable(); m.options.draggable = true; m._updateIcon(); });
+showNotification('✅ وضع التحرير مفعّل | انقر على أي نقطة لتعديلها مباشرة', 'success');
+}
+
+function disableEditMode() {
+editMode = false; stopDrawing(); stopMeasuring(); currentDrawMode = null; updateDrawButtons();
+document.getElementById('btnEditToggle').classList.remove('active');
+document.getElementById('editModeIndicator').classList.remove('show');
+allMarkers.forEach(m => { m.dragging.disable(); m.options.draggable = false; updateMarkerIcon(m); });
+allCustomMarkers.forEach(m => { m.dragging.disable(); m.options.draggable = false; m._updateIcon(); });
+showNotification('تم الإيقاف', 'info');
+}
+
+document.getElementById('btnSave').onclick=()=>{
+if(editedSchools.size === 0 && drawnItems.getLayers().length === 0 && customPoints.length === 0) { showNotification('⚠️ لا توجد تعديلات', 'warning'); return; }
+const edits = schools.filter(s => editedSchools.has(s.id)).map(s => ({id:s.id, lat:s.lat, lng:s.lng}));
+localStorage.setItem('idlib_schools_edits', JSON.stringify(edits));
+saveDrawnData();
+saveCustomPoints();
+savePanelsState();
+showNotification(`✅ تم الحفظ`, 'success');
+document.getElementById('btnSave').style.display = 'none';
+};
+
+document.getElementById('btnUndo').onclick = () => {
+if (editHistory.length === 0) { showNotification('⚠️ لا يوجد تراجع', 'warning'); return; }
+const lastEdit = editHistory.pop();
+const school = schools.find(s => s.id === lastEdit.id);
+if (school) {
+school.lat = lastEdit.oldLat; school.lng = lastEdit.oldLng;
+const original = originalSchools.find(s => s.id === lastEdit.id);
+if (original && original.lat === lastEdit.oldLat && original.lng === lastEdit.oldLng) editedSchools.delete(school.id);
+const marker = allMarkers.find(m => m.schoolData.id === school.id);
+if (marker) { marker.setLatLng([school.lat, school.lng]); updateMarkerIcon(marker); }
+updateSchoolListItem(school); updateStats(); updateEditButtons();
+showNotification(`↩️ تم التراجع`, 'info');
+}
+};
+
+document.getElementById('btnReset').onclick = () => {
+if (!confirm('⚠️ إعادة كل شيء للأصل؟')) return;
+originalSchools.forEach(original => {
+const school = schools.find(s => s.id === original.id);
+if (school) { school.lat = original.lat; school.lng = original.lng; }
+});
+editedSchools.clear(); editHistory = [];
+customPoints = [];
+drawnItems.clearLayers(); roadsLayer.clearLayers(); polygonsLayer.clearLayers(); customPointsLayer.clearLayers();
+allCustomMarkers = [];
+localStorage.removeItem('idlib_schools_edits');
+localStorage.removeItem('idlib_drawn_roads');
+localStorage.removeItem('idlib_drawn_polygons');
+localStorage.removeItem('idlib_custom_points');
+allMarkers.forEach(marker => { marker.setLatLng([marker.schoolData.lat, marker.schoolData.lng]); updateMarkerIcon(marker); });
+buildSchoolList(); updateStats(); updateEditButtons();
+showNotification('🔄 تم إعادة التعيين', 'success');
+};
+
+document.getElementById('btnExport').onclick=()=>{
+const format=prompt('1 - JSON\n2 - GeoJSON','2');
+if(format==='1'){
+const data = { schools: schools, edits: Array.from(editedSchools), drawnRoads: roadsLayer.toGeoJSON(), drawnPolygons: polygonsLayer.toGeoJSON(), customPoints: customPoints };
+downloadFile(JSON.stringify(data,null,2),'data.json','application/json');
+} else if(format==='2'){
+const geojson = {
+type: 'FeatureCollection',
+features: [
+...schools.map(s => ({ type: 'Feature', properties: { id: s.id, name: s.new, district: s.district, cert: s.cert }, geometry: { type: 'Point', coordinates: [s.lng, s.lat] } })),
+...(roadsLayer.toGeoJSON().features.map(f => { f.properties.layer = 'road'; return f; })),
+...(polygonsLayer.toGeoJSON().features.map(f => { f.properties.layer = 'polygon'; return f; })),
+...customPoints.map(p => ({ type: 'Feature', properties: { id: p.id, name: p.name, category: p.category, description: p.description, type: 'custom_point' }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } }))
+]
+};
+downloadFile(JSON.stringify(geojson,null,2),'map.geojson','application/geo+json');
+}
+showNotification('✅ تم التصدير');
+};
+
+function downloadFile(content,filename,mime){
+const blob=new Blob([content],{type:mime+';charset=utf-8'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');a.href=url;a.download=filename;a.click();
+URL.revokeObjectURL(url);
+}
+
+document.getElementById('btnFitAll').onclick=()=>{
+const group=L.featureGroup(allMarkers.filter(m=>map.hasLayer(m)));
+if(group.getLayers().length>0)map.fitBounds(group.getBounds().pad(0.1));
+};
+document.getElementById('searchInput').oninput=(e)=>applyFilters();
+
+function showNotification(text,type='success'){
+const notif=document.getElementById('notification');
+document.getElementById('notifText').textContent=text;
+notif.className=`notification show ${type}`;
+setTimeout(()=>notif.classList.remove('show'),3000);
+}
+
+window.addEventListener('load',()=>{
+try{
+loadPanelsState();
+const saved = localStorage.getItem('idlib_schools_edits');
+if(saved){
+const edits = JSON.parse(saved);
+edits.forEach(e => {
+const s = schools.find(x => x.id === e.id);
+if(s){ s.lat = e.lat; s.lng = e.lng; editedSchools.add(s.id); }
+});
+}
+loadDrawnData();
+loadCustomPoints();
+}catch(e){}
+
+buildMap();
+setTimeout(()=>{
+document.getElementById('loading').classList.add('hidden');
+updateScale(); updateStats(); updateEditButtons();
+},500);
+});
+
+map.doubleClickZoom.disable();
+</script>
+</body>
+</html>
