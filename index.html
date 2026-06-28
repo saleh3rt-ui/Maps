@@ -43,10 +43,6 @@ body{font-family:'Tajawal','Cairo',sans-serif;overflow:hidden;background:var(--d
 .modal-btn.confirm:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,185,129,0.4)}
 .modal-btn.cancel{background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2)}
 .modal-btn.cancel:hover{background:rgba(255,255,255,0.2)}
-.modal-btn.preview{background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;grid-column:span 2}
-.modal-btn.preview:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(139,92,246,0.4)}
-.modal-btn.preview.cancel-preview{background:linear-gradient(135deg,#f59e0b,#d97706)}
-.modal-btn.preview.cancel-preview:hover{box-shadow:0 8px 20px rgba(245,158,11,0.4)}
 .modal-error{color:var(--danger);font-size:11px;margin-top:-10px;margin-bottom:10px;display:none;font-weight:600}
 .modal-error.show{display:block}
 .coord-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
@@ -55,8 +51,6 @@ body{font-family:'Tajawal','Cairo',sans-serif;overflow:hidden;background:var(--d
 .preview-info-bar{background:linear-gradient(135deg,rgba(139,92,246,0.2),rgba(109,40,217,0.2));border:2px solid #8b5cf6;border-radius:12px;padding:12px;margin-bottom:15px;display:none;animation:fadeIn 0.3s}
 .preview-info-bar.show{display:block}
 .preview-info-bar .preview-title{font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;color:#a78bfa;margin-bottom:8px;display:flex;align-items:center;gap:6px}
-.preview-info-bar .preview-title i{animation:rotate 2s linear infinite}
-@keyframes rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .preview-info-row{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:rgba(0,0,0,0.2);border-radius:8px;margin-bottom:4px;font-size:11px}
 .preview-info-row:last-child{margin-bottom:0}
 .preview-info-row .label{color:rgba(255,255,255,0.6);font-weight:600}
@@ -66,6 +60,7 @@ body{font-family:'Tajawal','Cairo',sans-serif;overflow:hidden;background:var(--d
 .edit-mode-indicator{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--success),#059669);color:#fff;padding:8px 20px;border-radius:20px;font-weight:700;font-size:13px;z-index:999;display:none;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(16,185,129,0.4);border:2px solid rgba(255,255,255,0.3)}
 .edit-mode-indicator.show{display:flex}
 .edit-mode-indicator i{animation:rotate 2s linear infinite}
+@keyframes rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .glass-panel{background:rgba(255,255,255,0.1);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,0.2);border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,0.3),inset 0 1px 0 rgba(255,255,255,0.15);position:absolute;z-index:999;user-select:none;overflow:hidden;transition:box-shadow 0.3s;display:flex;flex-direction:column}
 .glass-panel:hover{box-shadow:0 12px 40px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.2)}
 .panel-header{background:linear-gradient(135deg,rgba(30,58,138,0.75),rgba(15,23,42,0.75));color:#fff;padding:10px 14px;cursor:move;display:flex;justify-content:space-between;align-items:center;font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;border-bottom:1px solid rgba(255,255,255,0.15);text-shadow:0 1px 3px rgba(0,0,0,0.5);flex-shrink:0}
@@ -278,18 +273,18 @@ body{font-family:'Tajawal','Cairo',sans-serif;overflow:hidden;background:var(--d
 </div>
 <div class="modal-overlay" id="editPointModal">
 <div class="modal-box">
-<h2><i class="fas fa-edit"></i> تعديل النقطة الموضعية</h2>
+<h2><i class="fas fa-edit"></i> تعديل النقطة</h2>
 <input type="hidden" id="editPointId">
-<input type="text" class="modal-input" id="editPointName" placeholder="اسم النقطة">
+<input type="text" class="modal-input" id="editPointName" placeholder="الاسم">
 <input type="text" class="modal-input" id="editPointCategory" placeholder="الفئة">
 <textarea class="modal-input" id="editPointDescription" placeholder="الوصف" style="min-height:60px;resize:vertical"></textarea>
 <div class="coord-inputs">
 <div>
-<label><i class="fas fa-arrows-up-down"></i> خط العرض (الموقع الجديد)</label>
+<label><i class="fas fa-arrows-up-down"></i> خط العرض</label>
 <input type="number" step="0.000001" class="modal-input" id="editPointLat" placeholder="36.xxxxx">
 </div>
 <div>
-<label><i class="fas fa-arrows-left-right"></i> خط الطول (الموقع الجديد)</label>
+<label><i class="fas fa-arrows-left-right"></i> خط الطول</label>
 <input type="number" step="0.000001" class="modal-input" id="editPointLng" placeholder="36.xxxxx">
 </div>
 </div>
@@ -310,7 +305,7 @@ body{font-family:'Tajawal','Cairo',sans-serif;overflow:hidden;background:var(--d
 </div>
 <div class="modal-actions">
 <button class="modal-btn preview" id="btnPreviewLocation" onclick="previewNewLocation()">
-<i class="fas fa-eye"></i> معاينة الموقع الجديد على الخريطة
+<i class="fas fa-eye"></i> معاينة الموقع الجديد
 </button>
 </div>
 <div class="modal-actions" id="previewActions" style="display:none">
@@ -320,7 +315,7 @@ body{font-family:'Tajawal','Cairo',sans-serif;overflow:hidden;background:var(--d
 </div>
 <div class="modal-actions">
 <button class="modal-btn cancel" onclick="closeEditPointModal()"><i class="fas fa-times"></i> إلغاء</button>
-<button class="modal-btn confirm" id="btnSaveEditPoint" onclick="saveEditPoint()"><i class="fas fa-save"></i> حفظ التعديلات</button>
+<button class="modal-btn confirm" id="btnSaveEditPoint" onclick="saveEditPoint()"><i class="fas fa-save"></i> حفظ</button>
 </div>
 </div>
 </div>
@@ -331,11 +326,11 @@ body{font-family:'Tajawal','Cairo',sans-serif;overflow:hidden;background:var(--d
 </div>
 <div class="edit-mode-indicator" id="editModeIndicator">
 <i class="fas fa-sync-alt"></i>
-<span>وضع التحرير مفعّل | انقر على أي نقطة لتعديلها | استخدم أدوات الرسم في الأعلى</span>
+<span>وضع التحرير مفعّل | انقر على أي نقطة لتعديلها</span>
 </div>
 <div class="measure-info" id="measureInfo">
 <i class="fas fa-ruler-combined"></i>
-<span id="measureText">اضغط على الخريطة لبدء القياس</span>
+<span id="measureText">اضغط لبدء القياس</span>
 </div>
 <div class="toolbar">
 <h1><i class="fas fa-map-marked-alt"></i> خريطة المراكز الامتحانية - محافظة إدلب</h1>
@@ -392,10 +387,10 @@ body{font-family:'Tajawal','Cairo',sans-serif;overflow:hidden;background:var(--d
 <div class="panel-controls"><i class="fas fa-minus toggle-btn"></i><i class="fas fa-grip-lines grip"></i></div>
 </div>
 <div class="panel-content" style="padding:0">
-<div class="layer-item"><input type="radio" name="basemap" value="dark" checked><label>🌙 ليلي (سريع التحميل)</label></div>
-<div class="layer-item"><input type="radio" name="basemap" value="satellite"><label>🛰️ قمر صناعي</label></div>
+<div class="layer-item"><input type="radio" name="basemap" value="satellite" checked><label>🛰️ قمر صناعي</label></div>
 <div class="layer-item"><input type="radio" name="basemap" value="streets"><label>🗺️ شوارع</label></div>
 <div class="layer-item"><input type="radio" name="basemap" value="topo"><label>⛰️ طبوغرافية</label></div>
+<div class="layer-item"><input type="radio" name="basemap" value="dark"><label>🌙 ليلي</label></div>
 <div class="layer-item"><input type="checkbox" id="layerBoundaries" checked><label>🗺️ حدود المناطق</label></div>
 <div class="layer-item"><input type="checkbox" id="layerRoads" checked><label>🛣️ طرق مرسومة</label></div>
 <div class="layer-item"><input type="checkbox" id="layerPolygons" checked><label>🏫 مضلعات مرسومة</label></div>
@@ -501,7 +496,6 @@ body{font-family:'Tajawal','Cairo',sans-serif;overflow:hidden;background:var(--d
 </div>
 <button class="layout-reset-btn" id="btnResetLayout"><i class="fas fa-th-large"></i><span>إعادة ترتيب اللوحات</span></button>
 <div class="notification" id="notification"><i class="fas fa-check-circle"></i><span id="notifText"></span></div>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
 <script>
@@ -841,6 +835,7 @@ const originalSchools = [
 {id:22,old:"إدلب العز الثانية",new:"إدلب العز الثانية",district:"إدلب",address:"إدلب",cert:"احتياط",lat:35.9300,lng:36.6300,num:0,reserve:true},
 {id:34,old:"حطين",new:"حطين",district:"إدلب",address:"إدلب",cert:"احتياط",lat:35.9295,lng:36.6295,num:0,reserve:true}
 ];
+
 let schools = JSON.parse(JSON.stringify(originalSchools));
 let editedSchools = new Set();
 let editHistory = [];
@@ -871,12 +866,12 @@ const map = L.map('map', {center:[35.93,36.63],zoom:10,minZoom:7,maxZoom:19,zoom
 L.control.zoom({position:'topright'}).addTo(map);
 
 const basemaps = {
-dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© CartoDB',maxZoom:19,updateWhenIdle:true,keepBuffer:2}),
 satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'© Esri',maxZoom:19,updateWhenIdle:true,keepBuffer:2}),
 streets: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM',maxZoom:19,updateWhenIdle:true,keepBuffer:2}),
-topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{attribution:'© OpenTopoMap',maxZoom:17,updateWhenIdle:true,keepBuffer:2})
+topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{attribution:'© OpenTopoMap',maxZoom:17,updateWhenIdle:true,keepBuffer:2}),
+dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© CartoDB',maxZoom:19,updateWhenIdle:true,keepBuffer:2})
 };
-basemaps.dark.addTo(map);
+basemaps.satellite.addTo(map);
 
 const overlays = {boundaries: L.layerGroup()};
 function addBoundariesLayer(){
@@ -914,6 +909,7 @@ let total = 0;
 for (let i = 0; i < latlngs.length - 1; i++) total += latlngs[i].distanceTo(latlngs[i + 1]);
 return total;
 }
+
 function calculateArea(latlngs) {
 if (latlngs.length < 3) return 0;
 let area = 0;
@@ -926,15 +922,18 @@ area += (p2.lng - p1.lng) * d2r * (2 + Math.sin(p1.lat * d2r) + Math.sin(p2.lat 
 }
 return Math.abs(area * radius * radius / 2);
 }
+
 function formatDistance(meters) {
 if (meters < 1000) return meters.toFixed(1) + ' م';
 return (meters / 1000).toFixed(2) + ' كم';
 }
+
 function formatArea(sqm) {
 if (sqm < 10000) return sqm.toFixed(1) + ' م²';
 if (sqm < 1000000) return (sqm / 10000).toFixed(2) + ' هكتار';
 return (sqm / 1000000).toFixed(2) + ' كم²';
 }
+
 function getLineAngle(start, end) {
 const dx = end.lng - start.lng;
 const dy = end.lat - start.lat;
@@ -943,10 +942,12 @@ if (angle > 90) angle -= 180;
 if (angle < -90) angle += 180;
 return angle;
 }
+
 function clearMeasureLabels() {
 measureLabels.forEach(label => { if (map.hasLayer(label)) map.removeLayer(label); });
 measureLabels = [];
 }
+
 function addDistanceLabels(points) {
 clearMeasureLabels();
 for (let i = 0; i < points.length - 1; i++) {
@@ -1243,7 +1244,6 @@ iconAnchor: [7, 7]
 });
 const marker = L.marker([point.lat, point.lng], {icon: icon, draggable: editMode});
 marker.pointData = point;
-
 marker.on('click', function() {
 if (editMode) {
 openEditPointModal(point.id);
@@ -1272,7 +1272,6 @@ ${point.description ? `<div class="popup-info-item"><div class="popup-info-icon"
 </div>`;
 marker.bindPopup(popup, {maxWidth: 380}).openPopup();
 });
-
 marker.on('dragend', function(e) {
 const pos = e.target.getLatLng();
 point.lat = pos.lat;
@@ -1280,7 +1279,6 @@ point.lng = pos.lng;
 saveCustomPoints();
 showNotification(`✅ تم نقل: ${point.name}`, 'success');
 });
-
 marker._updateIcon = function() {
 const dot = this.getElement()?.querySelector('.custom-point-dot');
 if (dot) {
@@ -1297,24 +1295,45 @@ this.options.draggable = false;
 }
 };
 marker.on('add', marker._updateIcon);
-
 customPointsLayer.addLayer(marker);
 allCustomMarkers.push(marker);
 }
 
+// ✅ دالة تعديل النقطة - تعمل مع كلا النوعين (نقاط أساسية وموضعية)
 function openEditPointModal(id) {
-const point = customPoints.find(p => p.id === id);
+// البحث أولاً في النقاط الموضعية
+let point = customPoints.find(p => p.id === id);
+let isCustomPoint = true;
+
+// إذا لم تُوجد في النقاط الموضعية، ابحث في النقاط الأساسية
+if (!point) {
+point = schools.find(s => s.id === id);
+isCustomPoint = false;
+}
+
 if (!point) return;
+
+// حفظ نوع النقطة لاستخدامه في الحفظ
 document.getElementById('editPointId').value = id;
+document.getElementById('editPointId').dataset.isCustom = isCustomPoint;
+
+// ملء الحقول بناءً على نوع النقطة
+if (isCustomPoint) {
 document.getElementById('editPointName').value = point.name;
 document.getElementById('editPointCategory').value = point.category;
 document.getElementById('editPointDescription').value = point.description;
+} else {
+document.getElementById('editPointName').value = point.new;
+document.getElementById('editPointCategory').value = point.cert;
+document.getElementById('editPointDescription').value = point.address;
+}
+
 document.getElementById('editPointLat').value = point.lat.toFixed(6);
 document.getElementById('editPointLng').value = point.lng.toFixed(6);
+
 document.getElementById('previewInfoBar').classList.remove('show');
 document.getElementById('previewActions').style.display = 'none';
 document.getElementById('btnPreviewLocation').style.display = 'flex';
-document.getElementById('btnPreviewLocation').innerHTML = '<i class="fas fa-eye"></i> معاينة الموقع الجديد على الخريطة';
 document.getElementById('btnSaveEditPoint').disabled = false;
 document.getElementById('btnSaveEditPoint').style.opacity = '1';
 cancelPreview(true);
@@ -1328,7 +1347,8 @@ document.getElementById('editPointModal').classList.remove('show');
 
 function previewNewLocation() {
 const id = parseInt(document.getElementById('editPointId').value);
-const point = customPoints.find(p => p.id === id);
+const isCustomPoint = document.getElementById('editPointId').dataset.isCustom === 'true';
+const point = isCustomPoint ? customPoints.find(p => p.id === id) : schools.find(s => s.id === id);
 if (!point) return;
 const newLat = parseFloat(document.getElementById('editPointLat').value);
 const newLng = parseFloat(document.getElementById('editPointLng').value);
@@ -1348,8 +1368,8 @@ document.getElementById('previewInfoBar').classList.add('show');
 if (previewMarker && map.hasLayer(previewMarker)) map.removeLayer(previewMarker);
 if (previewLine && map.hasLayer(previewLine)) map.removeLayer(previewLine);
 const previewIcon = L.divIcon({
-className: 'preview-point-wrapper',
-html: `<div class="preview-marker-dot" style="width:20px;height:20px;"></div>`,
+className: 'preview-marker-dot',
+html: `<div style="width:20px;height:20px;"></div>`,
 iconSize: [20, 20],
 iconAnchor: [10, 10]
 });
@@ -1378,7 +1398,7 @@ if (previewLine && map.hasLayer(previewLine)) map.removeLayer(previewLine);
 previewMarker = null; previewLine = null;
 map.eachLayer(layer => {
 if (layer instanceof L.Marker && layer.options.interactive === false &&
-(layer.options.className === 'old-point-wrapper' || layer.options.className === 'preview-point-wrapper')) {
+layer.options.className === 'preview-marker-dot') {
 map.removeLayer(layer);
 }
 });
@@ -1389,7 +1409,6 @@ previewOriginalView = null;
 document.getElementById('previewInfoBar').classList.remove('show');
 document.getElementById('previewActions').style.display = 'none';
 document.getElementById('btnPreviewLocation').style.display = 'flex';
-document.getElementById('btnPreviewLocation').innerHTML = '<i class="fas fa-eye"></i> معاينة الموقع الجديد على الخريطة';
 document.getElementById('btnSaveEditPoint').disabled = false;
 document.getElementById('btnSaveEditPoint').style.opacity = '1';
 document.getElementById('editPointLat').classList.remove('preview-active');
@@ -1397,40 +1416,68 @@ document.getElementById('editPointLng').classList.remove('preview-active');
 if (!silent) showNotification('↩️ تم إلغاء المعاينة', 'info');
 }
 
+// ✅ دالة حفظ التعديلات - تعمل مع كلا النوعين
 function saveEditPoint() {
 const id = parseInt(document.getElementById('editPointId').value);
-const point = customPoints.find(p => p.id === id);
-if (!point) return;
+const isCustomPoint = document.getElementById('editPointId').dataset.isCustom === 'true';
 const newName = document.getElementById('editPointName').value.trim();
 const newCategory = document.getElementById('editPointCategory').value.trim();
 const newDescription = document.getElementById('editPointDescription').value.trim();
 const newLat = parseFloat(document.getElementById('editPointLat').value);
 const newLng = parseFloat(document.getElementById('editPointLng').value);
+
+let point;
+let locationChanged = false;
+
+if (isCustomPoint) {
+// ✅ حالة النقطة الموضعية
+point = customPoints.find(p => p.id === id);
+if (!point) return;
 if (newName) point.name = newName;
 if (newCategory) point.category = newCategory;
 point.description = newDescription;
-let locationChanged = false;
+} else {
+// ✅ حالة النقطة الأساسية (مدرسة)
+point = schools.find(s => s.id === id);
+if (!point) return;
+if (newName) point.new = newName;
+if (newCategory) point.cert = newCategory;
+if (newDescription) point.address = newDescription;
+}
+
 if (!isNaN(newLat) && !isNaN(newLng) && newLat >= -90 && newLat <= 90 && newLng >= -180 && newLng <= 180) {
 if (Math.abs(point.lat - newLat) > 0.0000001 || Math.abs(point.lng - newLng) > 0.0000001) {
-const distance = L.latLng(point.lat, point.lng).distanceTo(L.latLng(newLat, newLng));
-const confirmMsg = `هل تريد نقل النقطة "${point.name}" إلى الموقع الجديد؟\n\n` +
-`📍 الموقع الحالي: ${point.lat.toFixed(6)}, ${point.lng.toFixed(6)}\n` +
-`📍 الموقع الجديد: ${newLat.toFixed(6)}, ${newLng.toFixed(6)}\n` +
-`📏 مسافة النقل: ${formatDistance(distance)}`;
-if (!confirm(confirmMsg)) return;
 point.lat = newLat;
 point.lng = newLng;
 locationChanged = true;
 }
 }
+
+if (isCustomPoint) {
 const marker = allCustomMarkers.find(m => m.pointData.id === id);
 if (marker) {
 marker.unbindPopup();
 if (locationChanged) marker.setLatLng([newLat, newLng]);
 marker._updateIcon();
 }
-cancelPreview(true);
 saveCustomPoints();
+} else {
+editedSchools.add(id);
+const marker = allMarkers.find(m => m.schoolData.id === id);
+if (marker) {
+marker.schoolData = point;
+if (locationChanged) marker.setLatLng([newLat, newLng]);
+marker.unbindPopup();
+marker.bindPopup(buildPopup(point), {maxWidth: 380});
+updateMarkerIcon(marker);
+}
+updateSchoolListItem(point);
+updateStats();
+updateEditButtons();
+buildTypeChips();
+}
+
+cancelPreview(true);
 closeEditPointModal();
 showNotification(`✅ تم حفظ التعديلات${locationChanged ? ' ونقل النقطة' : ''}`, 'success');
 }
@@ -1520,12 +1567,23 @@ return map.latLngToContainerPoint(L.latLng(y, x)).distanceTo(map.latLngToContain
 function enableDrawEditing() {
 drawnItems.eachLayer(function(layer) { if (layer.editing) { layer.editing.enable(); layer._editingEnabled = true; } });
 allCustomMarkers.forEach(m => { m.dragging.enable(); m.options.draggable = true; m._updateIcon(); });
-showNotification('✏️ اسحب للتعديل', 'info');
+// ✅ إعادة بناء popups للنقاط الأساسية لإظهار زر التعديل
+allMarkers.forEach(m => {
+m.unbindPopup();
+m.bindPopup(buildPopup(m.schoolData), {maxWidth: 380});
+});
+showNotification('✏️ وضع التحرير مفعّل | انقر على أي نقطة لتعديلها', 'info');
 }
 
 function disableDrawEditing() {
 drawnItems.eachLayer(function(layer) { if (layer.editing && layer._editingEnabled) { layer.editing.disable(); layer._editingEnabled = false; } });
 allCustomMarkers.forEach(m => { m.dragging.disable(); m.options.draggable = false; m._updateIcon(); });
+// ✅ إعادة بناء popups للنقاط الأساسية لإخفاء زر التعديل
+allMarkers.forEach(m => {
+m.unbindPopup();
+m.bindPopup(buildPopup(m.schoolData), {maxWidth: 380});
+});
+showNotification('تم إيقاف وضع التحرير', 'info');
 }
 
 function saveDrawnData() {
@@ -1709,14 +1767,7 @@ const directions = ['شمال','شمال شرق','شرق','جنوب شرق','ج�
 document.getElementById('mouseBearing').textContent = directions[Math.round(bearing / 45) % 8];
 document.getElementById('mouseCoordsFull').innerHTML = `${e.latlng.lat.toFixed(6)}°N, ${e.latlng.lng.toFixed(6)}°E`;
 });
-
-map.on('zoomend', () => {
-    allMarkers.forEach(m => updateMarkerIcon(m));
-    updateScale();
-});
-map.on('moveend', () => {
-    updateScale();
-});
+map.on('zoomend', function(){ document.getElementById('mouseZoom').textContent = 'Z' + map.getZoom(); });
 
 function getMarkerColor(cert){
 if(!cert) return '#95a5a6'; if(cert.includes('احتياط')) return '#fbbf24';
@@ -1757,14 +1808,17 @@ updateMarkerIcon(marker); updateSchoolListItem(school); updateStats(); updateEdi
 showNotification(`✅ تم نقل: ${school.new}`, 'success');
 });
 marker.on('click',()=>selectMarker(marker));
+// ✅ إضافة زر تعديل البيانات في وضع التحرير
 marker.bindPopup(buildPopup(school),{maxWidth:380});
 allMarkers.push(marker);
 });
 applyFilters(); buildDistrictChips(); buildTypeChips();
 }
 
+// ✅ دالة buildPopup المحسّنة - تحتوي على زر تعديل البيانات في وضع التحرير
 function buildPopup(school){
 const isEdited = editedSchools.has(school.id);
+const editButton = editMode ? `<button class="popup-btn btn-edit-data" onclick="openEditPointModal(${school.id})"><i class="fas fa-edit"></i><span>تعديل البيانات</span></button>` : '';
 return `<div class="school-popup">
 <div class="popup-header"><div class="popup-header-content"><div class="popup-icon"><i class="fas fa-school"></i></div>
 <h3 class="popup-title">${school.new}</h3><div class="popup-subtitle"><i class="fas fa-map-marker-alt"></i><span>${school.district} - ${school.address}</span></div>
@@ -1774,8 +1828,11 @@ return `<div class="school-popup">
 <div class="popup-info-item"><div class="popup-info-icon"><i class="fas fa-certificate"></i></div><div class="popup-info-content"><div class="popup-info-label">نوع الشهادة</div><div class="popup-info-value">${school.cert}</div></div></div></div>
 <div class="popup-coords"><div class="popup-coords-icon"><i class="fas fa-satellite"></i></div><div><div class="popup-coords-label">الإحداثيات</div><div class="popup-coords-text">${school.lat.toFixed(6)}°N, ${school.lng.toFixed(6)}°E</div>
 ${isEdited?`<div class="popup-edited"><i class="fas fa-check"></i>معدّل</div>`:''}</div></div></div>
-<div class="popup-actions"><button class="popup-btn btn-dir" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${school.lat},${school.lng}','_blank')"><i class="fas fa-route"></i><span>الاتجاهات</span></button>
-<button class="popup-btn btn-copy" onclick="navigator.clipboard.writeText('${school.lat},${school.lng}')"><i class="fas fa-copy"></i><span>نسخ</span></button></div></div>`;
+<div class="popup-actions">
+<button class="popup-btn btn-dir" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${school.lat},${school.lng}','_blank')"><i class="fas fa-route"></i><span>الاتجاهات</span></button>
+<button class="popup-btn btn-copy" onclick="navigator.clipboard.writeText('${school.lat},${school.lng}')"><i class="fas fa-copy"></i><span>نسخ</span></button>
+${editButton}
+</div></div>`;
 }
 
 function updateMarkerIcon(marker){marker.setIcon(createIcon(marker.schoolData));}
@@ -1869,6 +1926,8 @@ editCount.textContent = countText;
 if (editHistory.length === 0) btnUndo.style.display = 'none'; else btnUndo.style.display = 'flex';
 }
 
+map.on('zoomend moveend',()=>{ allMarkers.forEach(m=>updateMarkerIcon(m)); updateScale(); });
+
 document.getElementById('btnEditToggle').onclick=()=>{
 if (!isAuthenticated) { openPasswordModal(); return; }
 if (editMode) disableEditMode(); else enableEditMode();
@@ -1880,7 +1939,7 @@ document.getElementById('btnEditToggle').classList.add('active');
 document.getElementById('editModeIndicator').classList.add('show');
 allMarkers.forEach(m => { m.dragging.enable(); m.options.draggable = true; updateMarkerIcon(m); });
 allCustomMarkers.forEach(m => { m.dragging.enable(); m.options.draggable = true; m._updateIcon(); });
-showNotification('✅ وضع التحرير مفعّل | انقر على أي نقطة لتعديلها مباشرة', 'success');
+showNotification('✅ وضع التحرير مفعّل | انقر على أي نقطة لتعديلها', 'success');
 }
 
 function disableEditMode() {
@@ -1894,7 +1953,7 @@ showNotification('تم الإيقاف', 'info');
 
 document.getElementById('btnSave').onclick=()=>{
 if(editedSchools.size === 0 && drawnItems.getLayers().length === 0 && customPoints.length === 0) { showNotification('⚠️ لا توجد تعديلات', 'warning'); return; }
-const edits = schools.filter(s => editedSchools.has(s.id)).map(s => ({id:s.id, lat:s.lat, lng:s.lng}));
+const edits = schools.filter(s => editedSchools.has(s.id)).map(s => ({id:s.id, lat:s.lat, lng:s.lng, new:s.new, cert:s.cert, address:s.address}));
 localStorage.setItem('idlib_schools_edits', JSON.stringify(edits));
 saveDrawnData();
 saveCustomPoints();
@@ -1922,7 +1981,7 @@ document.getElementById('btnReset').onclick = () => {
 if (!confirm('⚠️ إعادة كل شيء للأصل؟')) return;
 originalSchools.forEach(original => {
 const school = schools.find(s => s.id === original.id);
-if (school) { school.lat = original.lat; school.lng = original.lng; }
+if (school) { school.lat = original.lat; school.lng = original.lng; school.new = original.new; school.cert = original.cert; school.address = original.address; }
 });
 editedSchools.clear(); editHistory = [];
 customPoints = [];
@@ -1985,13 +2044,18 @@ if(saved){
 const edits = JSON.parse(saved);
 edits.forEach(e => {
 const s = schools.find(x => x.id === e.id);
-if(s){ s.lat = e.lat; s.lng = e.lng; editedSchools.add(s.id); }
+if(s){ 
+s.lat = e.lat; s.lng = e.lng; 
+if(e.new) s.new = e.new;
+if(e.cert) s.cert = e.cert;
+if(e.address) s.address = e.address;
+editedSchools.add(s.id); 
+}
 });
 }
 loadDrawnData();
 loadCustomPoints();
 }catch(e){}
-
 buildMap();
 setTimeout(()=>{
 document.getElementById('loading').classList.add('hidden');
